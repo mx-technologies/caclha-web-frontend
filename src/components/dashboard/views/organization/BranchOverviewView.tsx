@@ -6,6 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setMembers } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, MemberRecord } from '../../../../types';
+import PhoneDisplay from '../../../common/PhoneDisplay';
 import {
   Users,
   Calendar,
@@ -130,24 +131,6 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
         />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center space-x-1.5"
-                style={{
-                  backgroundColor: `${activeColor}20`,
-                  color: activeColor,
-                  border: `1px solid ${activeColor}40`,
-                }}
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>{currentTenant.code ? `BRANCH: ${currentTenant.code.toUpperCase()}` : 'ACTIVE ASSEMBLY'}</span>
-              </span>
-              <span className="text-[11px] text-neutral-400 font-medium flex items-center">
-                <MapPin className="w-3 h-3 mr-1 text-neutral-500" />
-                {currentTenant.city || 'Lagos'}
-                {currentTenant.address ? ` • ${currentTenant.address}` : ''}
-              </span>
-            </div>
 
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Welcome back,{' '}
@@ -157,7 +140,6 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
             </h2>
 
             <p className="text-xs text-neutral-400 max-w-2xl leading-relaxed">
-              Operating <strong className="text-neutral-200 font-bold">{currentTenant.name}</strong> dashboard.
               Real-time congregational attendance, departmental rosters, and administrative records are live-synced from the
               backend database.
             </p>
@@ -172,15 +154,6 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-red-400' : 'text-neutral-400'}`} />
               <span>{isRefreshing ? 'Syncing...' : 'Sync Live Data'}</span>
             </button>
-
-            <div className="px-5 py-3 rounded-2xl bg-neutral-950/70 border border-neutral-800/80 backdrop-blur-md text-right">
-              <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-wider block">
-                Assembly Scope
-              </span>
-              <span className="text-xs font-black text-white truncate block max-w-[200px]">
-                {currentTenant.name}
-              </span>
-            </div>
           </div>
         </div>
       </div>
@@ -324,21 +297,20 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-neutral-500 truncate">
-                          {m.email ? (
+                        <div className="text-[10px] text-neutral-500 truncate flex items-center space-x-2">
+                          {m.email && (
                             <a
                               href={`mailto:${m.email}`}
-                              className="hover:text-red-400 transition-colors"
+                              className="hover:text-red-400 transition-colors truncate"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {m.email}
                             </a>
-                          ) : m.phone ? (
-                            <span>{m.phone}</span>
-                          ) : (
-                            <span>Registered Assembly Member</span>
                           )}
-                        </p>
+                          {m.email && m.phone && <span>•</span>}
+                          {m.phone && <PhoneDisplay phone={m.phone} className="text-[10px]" />}
+                          {!m.email && !m.phone && <span>Registered Assembly Member</span>}
+                        </div>
                       </div>
                     </div>
 
@@ -354,13 +326,12 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
                         </span>
                       )}
                       <span
-                        className={`px-2 py-0.5 rounded text-[8px] font-bold uppercase ${
-                          m.status === 'active'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                            : m.status === 'suspended'
+                        className={`px-2 py-0.5 rounded text-[8px] font-bold uppercase ${m.status === 'active'
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          : m.status === 'suspended'
                             ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                             : 'bg-neutral-800 text-neutral-400'
-                        }`}
+                          }`}
                       >
                         {m.status || 'active'}
                       </span>

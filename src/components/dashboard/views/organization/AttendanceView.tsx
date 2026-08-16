@@ -6,6 +6,7 @@ import {
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, AttendanceSession } from '../../../../types';
+import PhoneDisplay from '../../../common/PhoneDisplay';
 import { QrCode, ClipboardCheck, Check } from 'lucide-react';
 
 interface AttendanceViewProps {
@@ -303,9 +304,11 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                     <div className="flex justify-between items-start">
                       <div>
                         <p className="text-xs font-bold text-white">{m.firstName} {m.lastName}</p>
-                        <p className="text-[9px] text-neutral-500">
-                          {m.phone ? <a href={`tel:${m.phone}`} className="hover:text-emerald-400 transition-colors" onClick={(e) => e.stopPropagation()}>{m.phone}</a> : ''} • {m.email ? <a href={`mailto:${m.email}`} className="hover:text-emerald-400 transition-colors" onClick={(e) => e.stopPropagation()}>{m.email}</a> : ''}
-                        </p>
+                        <div className="text-[9px] text-neutral-500 flex items-center space-x-1.5 flex-wrap">
+                          {m.phone && <PhoneDisplay phone={m.phone} className="text-[9px]" />}
+                          {m.phone && m.email && <span>•</span>}
+                          {m.email && <a href={`mailto:${m.email}`} className="hover:text-emerald-400 transition-colors" onClick={(e) => e.stopPropagation()}>{m.email}</a>}
+                        </div>
                       </div>
                       <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase bg-rose-500/10 text-rose-400">
                         Absent

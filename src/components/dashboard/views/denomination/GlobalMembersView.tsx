@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAppSelector } from '../../../../lib/hooks';
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
+import PhoneDisplay from '../../../common/PhoneDisplay';
 import { Search } from 'lucide-react';
 
 interface GlobalMembersViewProps {
@@ -59,7 +60,9 @@ export default function GlobalMembersView({ session }: GlobalMembersViewProps) {
                   <td className="p-4 font-bold text-white">{m.firstName} {m.lastName}</td>
                   <td className="p-4 text-neutral-300 font-semibold">{branchName}</td>
                   <td className="p-4 text-neutral-400"><a href={`mailto:${m.email}`} className="hover:text-indigo-400 transition-colors">{m.email}</a></td>
-                  <td className="p-4 text-neutral-400"><a href={`tel:${m.phone}`} className="hover:text-indigo-400 transition-colors">{m.phone}</a></td>
+                  <td className="p-4 text-neutral-400">
+                    <PhoneDisplay phone={m.phone} />
+                  </td>
                   <td className="p-4 text-neutral-500">{m.smallGroup || 'None'}</td>
                   <td className="p-4 text-neutral-500 font-mono">{m.joinedDate}</td>
                   <td className="p-4 text-right">

@@ -3,6 +3,8 @@ import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { addTenant, editTenant, toggleTenantStatus } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession } from '../../../../types';
+import PhoneInput from '../../../common/PhoneInput';
+import PhoneDisplay from '../../../common/PhoneDisplay';
 import { 
   Building2, Plus, Search, Pencil, Shield, Users, Mail, Phone, Globe, ExternalLink, MapPin 
 } from 'lucide-react';
@@ -273,12 +275,10 @@ export default function BranchesView({ session }: BranchesViewProps) {
 
             <div className="space-y-1.5">
               <label className="text-[9px] font-bold text-neutral-400 uppercase">Phone Number</label>
-              <input
-                type="text"
-                placeholder="e.g. +234 803 000 0000"
+              <PhoneInput
                 value={formPhone}
-                onChange={(e) => setFormPhone(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-neutral-800 transition-colors"
+                onChange={setFormPhone}
+                placeholder="803 000 0000"
               />
             </div>
 
@@ -565,8 +565,8 @@ export default function BranchesView({ session }: BranchesViewProps) {
               <div className="flex items-center text-neutral-400">
                 <Phone className="w-3.5 h-3.5 mr-2 text-neutral-500" />
                 <span className="font-semibold text-neutral-300">Phone:</span>
-                <span className="ml-auto text-neutral-400 font-mono">
-                  {selectedTenant?.phone ? <a href={`tel:${selectedTenant.phone}`} className="hover:text-indigo-400 transition-colors">{selectedTenant.phone}</a> : 'N/A'}
+                <span className="ml-auto">
+                  <PhoneDisplay phone={selectedTenant?.phone} fallbackText="N/A" className="text-xs" />
                 </span>
               </div>
 
