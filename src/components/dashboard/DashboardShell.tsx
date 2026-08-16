@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { UserSession, Tenant, UserRole } from '../../types';
-import { 
-  Menu, X, LogOut, Shield, MapPin, Bell, Globe, 
-  Activity, Users, DollarSign, BookOpen, Layers, 
+import {
+  Menu, X, LogOut, Shield, MapPin, Bell, Globe,
+  Activity, Users, DollarSign, BookOpen, Layers,
   ListCollapse, UserCheck, Calendar, ClipboardList
 } from 'lucide-react';
 
@@ -24,6 +25,7 @@ export default function DashboardShell({
   children
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const navigate = useNavigate();
 
   // Set the primary theme accent color dynamically
   const activeColor = tenant?.primaryColor || '#6366f1'; // Default Indigo
@@ -31,19 +33,19 @@ export default function DashboardShell({
   // Generate sidebar items based on role
   const getNavItems = (role: UserRole) => {
     switch (role) {
-      case 'denomination_admin':
+      case 'denomination-super-administrator':
         return [
           { id: 'overview', label: 'Global Overview', icon: Globe },
           { id: 'branches', label: 'Manage Branches', icon: Layers },
           { id: 'audit-logs', label: 'System Audit Logs', icon: ClipboardList }
         ];
-      case 'denomination_overseer':
+      case 'denomination-administrator':
         return [
           { id: 'overview', label: 'Overseer Summary', icon: Globe },
           { id: 'consolidated-finances', label: 'Financial Audits', icon: DollarSign },
           { id: 'global-members', label: 'Global Directory', icon: Users }
         ];
-      case 'organization_admin':
+      case 'organization-super-administrator':
         return [
           { id: 'overview', label: 'Branch Overview', icon: Activity },
           { id: 'members', label: 'Member Directory', icon: Users },
@@ -53,15 +55,11 @@ export default function DashboardShell({
           { id: 'events', label: 'Events & Programs', icon: Calendar },
           { id: 'role-manager', label: 'Administration', icon: UserCheck }
         ];
-      case 'pastor':
+      case 'organization-administrator':
         return [
           { id: 'overview', label: 'Spiritual Overview', icon: Calendar },
           { id: 'sermons', label: 'Sermon Manager', icon: BookOpen },
-          { id: 'care-logs', label: 'Counseling & Care', icon: ListCollapse }
-        ];
-      case 'treasurer':
-        return [
-          { id: 'overview', label: 'Financial Ledger', icon: DollarSign },
+          { id: 'care-logs', label: 'Counseling & Care', icon: ListCollapse },
           { id: 'contributions', label: 'Log Contributions', icon: ClipboardList }
         ];
       default:
@@ -73,32 +71,31 @@ export default function DashboardShell({
 
   return (
     <div className="flex min-h-screen bg-neutral-950 font-sans relative overflow-hidden text-neutral-100">
-      
+
       {/* Sidebar Navigation */}
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-neutral-900 border-r border-neutral-800 flex flex-col justify-between transform transition-transform duration-300 ease-in-out ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-64'
-      } lg:translate-x-0 lg:h-screen lg:z-10 overflow-y-auto`}>
-        
+      <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-neutral-900 border-r border-neutral-800 flex flex-col justify-between transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-64'
+        } lg:translate-x-0 lg:h-screen lg:z-50 overflow-y-auto`}>
+
         <div>
           {/* Sidebar Header Brand */}
           <div className="h-16 flex items-center justify-between px-6 border-b border-neutral-900/60">
             <div className="flex items-center space-x-3">
-              <div 
+              <div
                 className="w-8 h-8 rounded-lg flex items-center justify-center shadow-lg transition-colors"
-                style={{ 
+                style={{
                   backgroundColor: `${activeColor}15`,
                   border: `1px solid ${activeColor}40`,
-                  color: activeColor 
+                  color: activeColor
                 }}
               >
                 <Layers className="w-5 h-5" />
               </div>
               <span className="font-extrabold text-sm tracking-widest bg-gradient-to-r from-white to-neutral-400 bg-clip-text text-transparent">
-                CAC HUB
+                CACLHA HUB
               </span>
             </div>
-            <button 
-              onClick={() => setSidebarOpen(false)} 
+            <button
+              onClick={() => setSidebarOpen(false)}
               className="lg:hidden text-neutral-400 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
@@ -111,13 +108,11 @@ export default function DashboardShell({
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
+                <Link
                   key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setSidebarOpen(false);
-                  }}
-                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-semibold transition-all duration-200"
+                  to={`/${item.id}`}
+                  onClick={() => setSidebarOpen(false)}
+                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-semibold transition-all duration-200 hover:cursor-pointer"
                   style={{
                     backgroundColor: isActive ? `${activeColor}10` : 'transparent',
                     color: isActive ? activeColor : '#a3a3a3',
@@ -127,7 +122,7 @@ export default function DashboardShell({
                 >
                   <Icon className="w-4.5 h-4.5" />
                   <span>{item.label}</span>
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -136,14 +131,14 @@ export default function DashboardShell({
         {/* Sidebar Footer User Profile */}
         <div className="p-4 border-t border-neutral-900/60 space-y-3">
           <div className="flex items-center space-x-3 p-3 bg-neutral-950/40 rounded-2xl border border-neutral-900/40">
-            <img 
-              src={session.avatarUrl} 
-              alt={session.name} 
+            <img
+              src={session.avatarUrl}
+              alt={session.name}
               className="w-9 h-9 rounded-xl object-cover border border-neutral-800"
             />
             <div className="flex-1 min-w-0">
               <p className="text-[10px] font-bold text-neutral-200 truncate">{session.name}</p>
-              <p className="text-[8px] text-neutral-500 font-bold uppercase truncate">{session.role.replace('_', ' ')}</p>
+              <p className="text-[8px] text-neutral-500 font-bold uppercase truncate">{session.role.replace(/[-_]/g, ' ')}</p>
             </div>
           </div>
           <button
@@ -159,39 +154,39 @@ export default function DashboardShell({
 
       {/* Main Workspace Frame */}
       <main className="flex-1 min-h-screen flex flex-col z-10 transition-all duration-300 overflow-x-hidden lg:pl-64">
-        
+
         {/* Top Header Panel */}
         <header className="h-16 flex items-center justify-between px-6 lg:px-8 border-b border-neutral-900/60 bg-neutral-950/40 backdrop-blur-md sticky top-0 z-20">
-          
+
           <div className="flex items-center space-x-4">
-            <button 
+            <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-neutral-900 transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
-            
+
             {/* Scope / Location Indicator */}
             <div className="flex items-center space-x-2">
-              <div 
+              <div
                 className="w-2.5 h-2.5 rounded-full animate-ping opacity-75"
                 style={{ backgroundColor: activeColor }}
               />
               <div>
                 <h1 className="text-xs font-extrabold text-neutral-200">
-                  {tenant ? `${tenant.denomination} - ${tenant.name}` : 'Global Denomination Office'}
+                  {tenant ? (tenant.name?.startsWith('CACLHA') ? tenant.name : `CACLHA • ${tenant.name}`) : 'Global Denomination Office'}
                 </h1>
                 <p className="text-[8px] text-neutral-500 font-bold uppercase tracking-wider">
-                  {tenant ? `${tenant.city}, ${tenant.state}` : 'Headquarters Oversight'}
+                  {tenant ? `${tenant.city || 'Lagos'}${tenant.address ? ` • ${tenant.address}` : ''}` : 'Headquarters Oversight'}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center space-x-4">
-            
+
             {/* Role indicator tag */}
-            <span 
+            <span
               className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-extrabold uppercase tracking-wide"
               style={{
                 backgroundColor: `${activeColor}08`,
@@ -200,13 +195,13 @@ export default function DashboardShell({
               }}
             >
               <Shield className="w-3.5 h-3.5" />
-              <span>{session.role.replace('_', ' ')}</span>
+              <span>{session.role.replace(/[-_]/g, ' ')}</span>
             </span>
 
             {/* Notification Icon */}
             <button className="p-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-lg border border-neutral-800 transition-colors relative">
               <Bell className="w-4 h-4" />
-              <span 
+              <span
                 className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
                 style={{ backgroundColor: activeColor }}
               />

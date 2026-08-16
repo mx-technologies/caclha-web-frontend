@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { MOCK_USERS } from '../../utils/mockData';
+import { UserSession, Tenant } from '../../types';
+import { Eye, EyeOff, Church, ArrowLeft, Lock, Mail, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import axios from 'axios';
+
 import { useAppSelector } from '../../lib/hooks';
 import { RootState } from '../../lib/store';
-import { Tenant, UserSession } from '../../types';
-import { Shield, MapPin, Eye, EyeOff, Church, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 interface OrganizationLoginProps {
   onLoginSuccess: (session: UserSession, tenant?: Tenant) => void;
@@ -12,149 +14,171 @@ interface OrganizationLoginProps {
 
 export default function OrganizationLogin({ onLoginSuccess }: OrganizationLoginProps) {
   const { tenants } = useAppSelector((state: RootState) => state.cms);
-  const [selectedTenantId, setSelectedTenantId] = useState(tenants[0]?.id || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const activeTenant = tenants.find(t => t.id === selectedTenantId);
-  const activeColor = activeTenant?.primaryColor || '#10b981'; // Emerald-500
+  const activeColor = '#dc2626'; // CACLHA Crimson Red
 
-  const fillPreset = (user: UserSession) => {
-    setEmail(user.email);
-    setPassword('password123');
-    if (user.tenantId) {
-      setSelectedTenantId(user.tenantId);
-    }
-    setError('');
-  };
+  const loginMutation = useMutation({
+    mutationFn: async () => {
+      const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+      const response = await axios.post(`${baseUrl}/v1/auth/login`, {
+        email: email.toLowerCase().trim(),
+        password,
+      });
+      return response.data;
+    },
+    onSuccess: (data) => {
+      // Store JWT token if returned
+      if (data.accessToken) {
+        localStorage.setItem('accessToken', data.accessToken);
+      }
+
+      // Database tenant payload returned from API
+      const apiTenant: Tenant | undefined = data.data?.tenant
+        ? {
+            id: data.data.tenant.id,
+            name: data.data.tenant.name,
+            denomination: 'Christ Apostolic Church - Lighthouse Assembly',
+            city: data.data.tenant.city || 'Lagos',
+            state: 'Lagos State',
+            primaryColor: data.data.tenant.primaryColor || '#dc2626',
+            memberCount: data.data.tenant.memberCount || 250,
+            establishedYear: 2012,
+            code: data.data.tenant.code,
+            address: data.data.tenant.address || '12 Praise Avenue, Ikeja, Lagos',
+            phone: data.data.tenant.phone || '+234 801 234 5678',
+            email: data.data.tenant.email || 'admin@caclha.org',
+            status: (data.data.tenant.status as any) || 'active',
+          }
+        : undefined;
+
+      const activeTenant = apiTenant || tenants.find((t) => t.id === data.data?.tenantId) || tenants[0];
+
+      // Format role
+      let userRole: any = data.data?.role;
+      if (userRole === 'organization_admin' || userRole === 'organization-super-administrator') {
+        userRole = 'organization-super-administrator';
+      } else if (userRole === 'organization-administrator') {
+        userRole = 'organization-administrator';
+      } else if (userRole === 'denomination-super-administrator') {
+        userRole = 'denomination-super-administrator';
+      } else if (userRole === 'denomination-administrator') {
+        userRole = 'denomination-administrator';
+      } else {
+        userRole = 'organization-super-administrator';
+      }
+
+      const realName = data.data?.name || (data.data?.user?.name) || 'Branch Administrator';
+
+      const userSession: UserSession = {
+        id: data.data?.id || 'real-user',
+        name: realName,
+        email: data.data?.email || email.toLowerCase().trim(),
+        role: userRole,
+        avatarUrl:
+          data.data?.avatarUrl ||
+          `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=dc2626&textColor=ffffff`,
+        tenantId: activeTenant?.id,
+      };
+
+      onLoginSuccess(userSession, activeTenant);
+    },
+    onError: (err: any) => {
+      setError(err.response?.data?.message || 'Invalid credentials. Please try again.');
+    },
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      const matchedUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
-
-      if (!matchedUser) {
-        setError('Invalid credentials. Use the presets below for a quick demo login!');
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (!matchedUser.tenantId) {
-        setError('This is a Denomination Headquarters account. Please return and select "Denomination HQ Portal".');
-        setIsSubmitting(false);
-        return;
-      }
-
-      const selectedBranch = tenants.find(t => t.id === selectedTenantId);
-      if (selectedBranch && selectedBranch.status === 'inactive') {
-        setError(`Access Denied: The branch "${selectedBranch.name}" is currently deactivated.`);
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (matchedUser.tenantId !== selectedTenantId) {
-        setError(`This user belongs to another branch/office. Match the credentials with the correct selection.`);
-        setIsSubmitting(false);
-        return;
-      }
-
-      const tenant = tenants.find(t => t.id === matchedUser.tenantId);
-      onLoginSuccess(matchedUser, tenant);
-      setIsSubmitting(false);
-    }, 800);
+    loginMutation.mutate();
   };
 
-  const filteredPresets = MOCK_USERS.filter(user => !!user.tenantId);
+  const isSubmitting = loginMutation.isPending;
 
   return (
-    <div
-      className="flex flex-1 min-h-screen font-sans items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-neutral-950"
-      style={{
-        backgroundImage: 'url(/images/organization_bg.png)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
-      }}
-    >
-      {/* Overlay for better readability */}
-      <div className="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px]"></div>
+    <div className="flex flex-1 min-h-screen font-sans items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-neutral-950">
+      {/* Dynamic Crimson & Dark Gradient Background */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-neutral-950 via-neutral-900 to-red-950/80"></div>
+
+      {/* Decorative Ambient Red Light Glowing Mesh */}
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-red-600/20 rounded-full blur-[128px] pointer-events-none"></div>
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-red-900/30 rounded-full blur-[128px] pointer-events-none"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-700/10 rounded-full blur-[140px] pointer-events-none"></div>
+
+      {/* Subtle Grid Overlay */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]"
+      ></div>
 
       {/* Floating Glassmorphism Card */}
-      <div className="w-full max-w-md bg-neutral-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10 transition-colors duration-500" style={{ borderColor: `${activeColor}30` }}>
+      <div className="w-full max-w-md bg-neutral-900/70 backdrop-blur-2xl border border-red-500/20 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-red-950/40 relative z-10 transition-all duration-500">
 
-        <div className="flex flex-col space-y-6">
-          <div className="flex justify-between items-start">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-colors duration-500" style={{ backgroundColor: `${activeColor}20`, border: `1px solid ${activeColor}50`, color: activeColor }}>
-                <Church className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-xl font-extrabold text-white leading-none">CMS HUB</h2>
-                <span className="font-bold text-[10px] tracking-widest text-emerald-300 leading-tight block mt-1 transition-colors duration-500" style={{ color: activeColor }}>LOCAL BRANCH</span>
-              </div>
-            </div>
-
+        <div className="flex flex-col items-center text-center space-y-5">
+          {/* Centered Large CACLHA Logo */}
+          <div className="relative group">
+            <div className="absolute -inset-1 rounded-full blur-md opacity-75 transition duration-500"></div>
+            <img
+              src="/images/caclha_logo.png"
+              alt="CACLHA Logo"
+              className="relative w-28 h-28 rounded-full object-cover  border-2 border-red-400/60"
+            />
           </div>
 
-          <div>
-            <h3 className="text-2xl font-bold text-white mb-1">Assembly Login</h3>
-            <p className="text-xs text-neutral-400">Select your branch and enter your credentials.</p>
+          {/* Title & Brand Header */}
+          <div className="space-y-1">
+            <span className="font-extrabold text-[10px] tracking-widest text-red-400 uppercase block">
+              CHRIST APOSTOLIC CHURCH • LIGHTHOUSE ASSEMBLY
+            </span>
+            <h1 className="text-2xl font-black tracking-tight text-white bg-gradient-to-r from-white via-neutral-100 to-neutral-300 bg-clip-text text-transparent">
+              CACLHA CMS Portal
+            </h1>
+            <p className="text-xs text-neutral-400 italic">
+              ...raising a generation of praise
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} className="w-full space-y-4 text-left pt-2">
+            {/* Email Field */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Select Church Branch</label>
+              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                Email Address
+              </label>
               <div className="relative">
-                <select
-                  value={selectedTenantId}
-                  onChange={(e) => setSelectedTenantId(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-xl px-4 py-3.5 appearance-none focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all cursor-pointer"
-                  style={{ '--tw-ring-color': `${activeColor}80`, borderColor: 'rgba(255,255,255,0.1)' } as any}
-                >
-                  {tenants.map((tenant) => (
-                    <option key={tenant.id} value={tenant.id} className="bg-neutral-900 text-white">
-                      {tenant.name} ({tenant.city})
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
-                  <MapPin className="w-4 h-4 text-neutral-500" />
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">
+                  <Mail className="w-4 h-4" />
                 </div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="staff@caclha.org"
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/60 text-white text-xs rounded-xl pl-11 pr-4 py-3.5 focus:outline-none focus:ring-1 focus:ring-red-500/50 transition-all placeholder:text-neutral-500"
+                />
               </div>
             </div>
 
+            {/* Password Field */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="staff@lighthouse.org"
-                className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-xl px-4 py-3.5 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all placeholder:text-neutral-500"
-                style={{ '--tw-ring-color': `${activeColor}80` } as any}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
-                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Secret Password</label>
-              </div>
+              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                Secret Password
+              </label>
               <div className="relative">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">
+                  <Lock className="w-4 h-4" />
+                </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-xl px-4 py-3.5 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all placeholder:text-neutral-500"
-                  style={{ '--tw-ring-color': `${activeColor}80` } as any}
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/60 text-white text-xs rounded-xl pl-11 pr-11 py-3.5 focus:outline-none focus:ring-1 focus:ring-red-500/50 transition-all placeholder:text-neutral-500"
                 />
                 <button
                   type="button"
@@ -166,59 +190,38 @@ export default function OrganizationLogin({ onLoginSuccess }: OrganizationLoginP
               </div>
             </div>
 
+            {/* Error Message */}
             {error && (
-              <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-300 text-[11px] font-medium leading-relaxed backdrop-blur-md">
+              <div className="p-3 bg-red-950/80 border border-red-500/40 rounded-xl text-red-200 text-[11px] font-medium leading-relaxed backdrop-blur-md">
                 {error}
               </div>
             )}
 
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 mt-2 rounded-xl text-sm font-bold text-white shadow-lg transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] flex justify-center items-center group relative overflow-hidden"
-              style={{ backgroundColor: activeColor, boxShadow: `0 4px 20px ${activeColor}30` }}
+              className="w-full py-3.5 mt-2 rounded-xl text-sm font-bold text-white shadow-xl shadow-red-600/30 bg-gradient-to-r from-red-600 via-red-700 to-rose-800 hover:from-red-500 hover:to-rose-700 border border-red-500/30 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] flex justify-center items-center group relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
               <span className="relative z-10 flex items-center space-x-2">
                 {isSubmitting ? (
                   <>
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Signing in...</span>
+                    <span>Authenticating...</span>
                   </>
                 ) : (
-                  <span>Access Branch</span>
+                  <span>Access Portal</span>
                 )}
               </span>
             </button>
           </form>
 
-          <div className="pt-6 mt-6 border-t border-white/10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Demo Presets</span>
-              <Shield className="w-3.5 h-3.5 text-neutral-500" />
-            </div>
-
-            <div className="grid grid-cols-1 gap-2">
-              {filteredPresets.map((user) => {
-                const userTenantName = tenants.find(t => t.id === user.tenantId)?.name;
-                return (
-                  <button
-                    key={user.id}
-                    type="button"
-                    onClick={() => fillPreset(user)}
-                    className="flex items-center space-x-3 p-2.5 rounded-xl bg-black/20 border border-white/5 hover:border-white/20 hover:bg-black/40 text-left transition-all group"
-                  >
-                    <img src={user.avatarUrl} alt={user.name} className="w-8 h-8 rounded-lg object-cover border border-white/10 shadow-sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-white truncate leading-tight group-hover:text-emerald-300 transition-colors">{user.name}</p>
-                      <p className="text-[9px] text-neutral-400 font-semibold uppercase tracking-wider mt-0.5">
-                        {user.role.replace('_', ' ')} • {userTenantName}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Footer Info */}
+          <div className="pt-2 text-center border-t border-white/5">
+            <p className="text-[10px] text-neutral-500 font-medium">
+              Christ Apostolic Church Lighthouse Assembly • CMS v2.5
+            </p>
           </div>
 
         </div>

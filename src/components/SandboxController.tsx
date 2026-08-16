@@ -23,8 +23,8 @@ export default function SandboxController({
 
     // Use current tenant if it is a branch role, otherwise default
     let tenant: Tenant | undefined = undefined;
-    if (role !== 'denomination_admin' && role !== 'denomination_overseer') {
-      const tenantId = currentTenant?.id || matchedUser.tenantId || MOCK_TENANTS[0].id;
+    if (role !== 'denomination-super-administrator' && role !== 'denomination-administrator') {
+      const tenantId = currentTenant?.id || matchedUser.tenantId || (MOCK_TENANTS.length > 0 ? MOCK_TENANTS[0].id : undefined);
       tenant = MOCK_TENANTS.find(t => t.id === tenantId);
     }
 
@@ -89,7 +89,7 @@ export default function SandboxController({
               <div className="flex items-center justify-between mt-2">
                 <span className="text-white font-bold">Role:</span>
                 <span className="text-indigo-400 font-mono text-[10px] uppercase bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                  {currentSession.role.replace('_', ' ')}
+                  {currentSession.role.replace(/[-_]/g, ' ')}
                 </span>
               </div>
               <div className="flex items-center justify-between mt-1.5">
@@ -105,11 +105,10 @@ export default function SandboxController({
               <label className="text-[10px] font-bold text-neutral-400 block">QUICK ROLE SWAPPER</label>
               <div className="grid grid-cols-1 gap-1">
                 {[
-                  { role: 'denomination_admin', label: 'Denomination Admin' },
-                  { role: 'denomination_overseer', label: 'Denomination Overseer (Auditor)' },
-                  { role: 'organization_admin', label: 'Organization Admin (Local)' },
-                  { role: 'pastor', label: 'Pastor / Spiritual Leader' },
-                  { role: 'treasurer', label: 'Treasurer / Financial Officer' }
+                  { role: 'denomination-super-administrator', label: 'Denomination Super Admin' },
+                  { role: 'denomination-administrator', label: 'Denomination Admin (Auditor)' },
+                  { role: 'organization-super-administrator', label: 'Branch Super Admin (Local)' },
+                  { role: 'organization-administrator', label: 'Pastor / Administrator' }
                 ].map((item) => (
                   <button
                     key={item.role}
@@ -127,7 +126,7 @@ export default function SandboxController({
             </div>
 
             {/* Tenant Branch Switcher (Only if branch role) */}
-            {currentSession.role !== 'denomination_admin' && currentSession.role !== 'denomination_overseer' && (
+            {currentSession.role !== 'denomination-super-administrator' && currentSession.role !== 'denomination-administrator' && (
               <div className="space-y-1.5 pt-2 border-t border-neutral-800/60">
                 <label className="text-[10px] font-bold text-neutral-400 block">ACTIVE CHURCH BRANCH</label>
                 <div className="grid grid-cols-3 gap-1">

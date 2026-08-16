@@ -1,82 +1,27 @@
 import { Tenant, MemberRecord, FinancialRecord, SermonRecord, GlobalAuditLog, UserSession, PlatformUser, Department, CellGroup, AttendanceSession, EventProgram } from '../types';
 
-export const MOCK_TENANTS: Tenant[] = [
-  {
-    id: 'lighthouse',
-    name: 'Lighthouse Assembly',
-    denomination: 'Christ Apostolic Church',
-    city: 'Lagos',
-    state: 'Lagos State',
-    primaryColor: '#dc2626', // Red
-    memberCount: 840,
-    establishedYear: 2008,
-    code: 'CAC-LH-001',
-    address: '24 Lighthouse Way, Victoria Island',
-    country: 'Nigeria',
-    email: 'info@lighthouse.cac.org',
-    phone: '+234 1 234 5678',
-    website: 'https://lighthouse.cac.org',
-    pastorInCharge: 'Pastor David Thompson',
-    status: 'active'
-  },
-  {
-    id: 'grace-cathedral',
-    name: 'Grace Cathedral',
-    denomination: 'Christ Apostolic Church',
-    city: 'Abuja',
-    state: 'FCT',
-    primaryColor: '#4f46e5', // Indigo
-    memberCount: 1420,
-    establishedYear: 1995,
-    code: 'CAC-GC-002',
-    address: '8 Grace Avenue, Wuse II',
-    country: 'Nigeria',
-    email: 'info@grace.cac.org',
-    phone: '+234 9 876 5432',
-    website: 'https://grace.cac.org',
-    pastorInCharge: 'Pastor Paul Adeyemi',
-    status: 'active'
-  },
-  {
-    id: 'dominion',
-    name: 'Dominion Chapel',
-    denomination: 'Christ Apostolic Church',
-    city: 'Ibadan',
-    state: 'Oyo State',
-    primaryColor: '#0891b2', // Cyan
-    memberCount: 420,
-    establishedYear: 2018,
-    code: 'CAC-DC-003',
-    address: '15 Dominion Street, Bodija',
-    country: 'Nigeria',
-    email: 'info@dominion.cac.org',
-    phone: '+234 2 555 0199',
-    website: 'https://dominion.cac.org',
-    pastorInCharge: 'Pastor John Olajide',
-    status: 'active'
-  }
-];
+export const MOCK_TENANTS: Tenant[] = [];
 
 export const MOCK_USERS: UserSession[] = [
   {
     id: 'u-den-admin',
     name: 'Pastor Johnson Adeyemi',
     email: 'general.overseer@cac-denomination.org',
-    role: 'denomination_admin',
+    role: 'denomination-super-administrator',
     avatarUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face'
   },
   {
     id: 'u-den-overseer',
     name: 'Dr. Elizabeth Benson',
     email: 'auditor@cac-denomination.org',
-    role: 'denomination_overseer',
+    role: 'denomination-administrator',
     avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&h=150&fit=crop&crop=face'
   },
   {
     id: 'u-org-admin',
     name: 'Brother Samuel Okoye',
     email: 'admin@lighthouse.org',
-    role: 'organization_admin',
+    role: 'organization-super-administrator',
     tenantId: 'lighthouse',
     avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face'
   },
@@ -84,7 +29,7 @@ export const MOCK_USERS: UserSession[] = [
     id: 'u-pastor',
     name: 'Pastor David Thompson',
     email: 'pastor@lighthouse.org',
-    role: 'pastor',
+    role: 'organization-administrator',
     tenantId: 'lighthouse',
     avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop&crop=face'
   },
@@ -92,7 +37,7 @@ export const MOCK_USERS: UserSession[] = [
     id: 'u-treasurer',
     name: 'Deaconess Mary Alao',
     email: 'treasurer@lighthouse.org',
-    role: 'treasurer',
+    role: 'organization-administrator',
     tenantId: 'lighthouse',
     avatarUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop&crop=face'
   }

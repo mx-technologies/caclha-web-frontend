@@ -1,9 +1,8 @@
 export type UserRole = 
-  | 'denomination_admin' 
-  | 'denomination_overseer' 
-  | 'organization_admin' 
-  | 'pastor' 
-  | 'treasurer';
+  | 'organization-super-administrator' 
+  | 'organization-administrator' 
+  | 'denomination-super-administrator' 
+  | 'denomination-administrator';
 
 export interface Tenant {
   id: string;

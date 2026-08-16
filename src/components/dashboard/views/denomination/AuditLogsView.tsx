@@ -1,0 +1,39 @@
+import React from 'react';
+import { useAppSelector } from '../../../../lib/hooks';
+import { RootState } from '../../../../lib/store';
+import { UserSession } from '../../../../types';
+
+interface AuditLogsViewProps {
+  session: UserSession;
+}
+
+export default function AuditLogsView({ session }: AuditLogsViewProps) {
+  const { auditLogs } = useAppSelector((state: RootState) => state.cms);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
+        <h3 className="text-sm font-bold text-white mb-2">Denomination Operations Audit Logs</h3>
+        <p className="text-xs text-neutral-400">Live operational auditing for global staff actions and local tenant mutations.</p>
+      </div>
+
+      <div className="font-mono text-xs space-y-2.5 p-4 rounded-2xl bg-neutral-950 border border-neutral-900 max-h-[500px] overflow-y-auto">
+        {auditLogs.map((log) => (
+          <div key={log.id} className="flex items-start space-x-3 text-neutral-400 leading-relaxed">
+            <span className="text-neutral-600 select-none text-[10px] pt-0.5">{log.timestamp}</span>
+            <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase ${
+              log.level === 'error' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
+              log.level === 'warn' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+              'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+            }`}>
+              {log.level}
+            </span>
+            <span className="text-neutral-500 font-semibold text-[10px] pt-0.5">[{log.branchName || 'HQ'}]</span>
+            <span className="text-neutral-300 font-semibold">{log.actor}:</span>
+            <span className="flex-1 text-neutral-400">{log.action}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

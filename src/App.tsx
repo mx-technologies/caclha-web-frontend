@@ -34,7 +34,7 @@ function DashboardRouter() {
     return <Navigate to="/" />;
   }
 
-  const isGlobalRole = session.role === 'denomination_admin' || session.role === 'denomination_overseer';
+  const isGlobalRole = session.role === 'denomination-super-administrator' || session.role === 'denomination-administrator';
 
   return (
     <DashboardShell
@@ -79,7 +79,7 @@ function CmsAppContent() {
       <Routes>
         <Route path="/admin-login" element={session ? <Navigate to="/overview" /> : <DenominationLogin onLoginSuccess={handleLogin} />} />
         <Route path="/organization-login" element={session ? <Navigate to="/overview" /> : <OrganizationLogin onLoginSuccess={handleLogin} />} />
-        <Route path="/" element={session ? <Navigate to="/overview" /> : <div className="min-h-screen bg-neutral-950" />} />
+        <Route path="/" element={session ? <Navigate to="/overview" /> : <AuthGateway />} />
         <Route path="/:tab" element={<DashboardRouter />} />
       </Routes>
 

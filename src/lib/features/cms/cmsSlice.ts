@@ -17,10 +17,31 @@ interface CmsState {
   events: EventProgram[];
 }
 
+const getStoredSession = (): UserSession | null => {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem('caclha_session') : null;
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const getStoredTenant = (): Tenant | null => {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem('caclha_tenant') : null;
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const initialSession = getStoredSession();
+const initialTenant = getStoredTenant();
+
 const initialState: CmsState = {
-  session: null,
-  activeTenant: null,
-  tenants: MOCK_TENANTS,
+  session: initialSession,
+  activeTenant: initialTenant,
+  tenants: initialTenant ? [initialTenant] : [],
   members: MOCK_MEMBERS,
   finances: MOCK_FINANCES,
   sermons: MOCK_SERMONS,
@@ -39,6 +60,21 @@ export const cmsSlice = createSlice({
     login: (state, action: PayloadAction<{ session: UserSession; tenant?: Tenant }>) => {
       state.session = action.payload.session;
       state.activeTenant = action.payload.tenant || null;
+      if (action.payload.tenant) {
+        const exists = state.tenants.some(t => t.id === action.payload.tenant?.id);
+        if (!exists) {
+          state.tenants.push(action.payload.tenant);
+        }
+      }
+
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('caclha_session', JSON.stringify(action.payload.session));
+        if (action.payload.tenant) {
+          localStorage.setItem('caclha_tenant', JSON.stringify(action.payload.tenant));
+        } else {
+          localStorage.removeItem('caclha_tenant');
+        }
+      }
       
       const newLog: GlobalAuditLog = {
         id: `log-${Date.now()}`,
@@ -49,6 +85,12 @@ export const cmsSlice = createSlice({
         action: `Logged into CMS via ${action.payload.tenant ? 'Local Branch Portal' : 'Denomination HQ Portal'}`
       };
       state.auditLogs = [newLog, ...state.auditLogs];
+    },
+    setTenants: (state, action: PayloadAction<Tenant[]>) => {
+      state.tenants = action.payload;
+    },
+    setMembers: (state, action: PayloadAction<MemberRecord[]>) => {
+      state.members = action.payload;
     },
     logout: (state) => {
       if (state.session) {
@@ -64,10 +106,23 @@ export const cmsSlice = createSlice({
       }
       state.session = null;
       state.activeTenant = null;
+
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('caclha_session');
+        localStorage.removeItem('caclha_tenant');
+        localStorage.removeItem('accessToken');
+      }
     },
     updateSession: (state, action: PayloadAction<{ session: UserSession; tenant?: Tenant }>) => {
       state.session = action.payload.session;
       state.activeTenant = action.payload.tenant || null;
+
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('caclha_session', JSON.stringify(action.payload.session));
+        if (action.payload.tenant) {
+          localStorage.setItem('caclha_tenant', JSON.stringify(action.payload.tenant));
+        }
+      }
     },
     addTenant: (state, action: PayloadAction<Omit<Tenant, 'memberCount'>>) => {
       const newTenant: Tenant = {
@@ -206,6 +261,26 @@ export const cmsSlice = createSlice({
           branchName: tenant?.name || 'Local Branch',
           actor: state.session?.name || 'System',
           action: `${newStatus === 'suspended' ? 'Suspended' : 'Reactivated'} membership for ${member.firstName} ${member.lastName}`
+        };
+        state.auditLogs = [newLog, ...state.auditLogs];
+      }
+    },
+    deleteMember: (state, action: PayloadAction<string>) => {
+      const member = state.members.find(m => m.id === action.payload);
+      if (member) {
+        state.members = state.members.filter(m => m.id !== action.payload);
+        const tenant = state.tenants.find(t => t.id === member.tenantId);
+        if (tenant && tenant.memberCount > 0) {
+          tenant.memberCount -= 1;
+        }
+
+        const newLog: GlobalAuditLog = {
+          id: `log-${Date.now()}`,
+          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          level: 'warn',
+          branchName: tenant?.name || 'Local Branch',
+          actor: state.session?.name || 'System',
+          action: `Deleted member: ${member.firstName} ${member.lastName} (${member.memberId})`
         };
         state.auditLogs = [newLog, ...state.auditLogs];
       }
@@ -496,11 +571,14 @@ export const {
   login, 
   logout, 
   updateSession, 
+  setTenants,
+  setMembers,
   addTenant, 
   addMember, 
   editMember,
   transferMember,
   suspendMember,
+  deleteMember,
   addFinancialRecord, 
   addSermon,
   editTenant,
