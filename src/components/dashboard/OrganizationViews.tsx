@@ -11,6 +11,7 @@ import PastorOverviewView from './views/organization/PastorOverviewView';
 import SermonsView from './views/organization/SermonsView';
 import CareLogsView from './views/organization/CareLogsView';
 import ContributionsView from './views/organization/ContributionsView';
+import ProfileSettingsView from './views/organization/ProfileSettingsView';
 
 interface OrganizationViewsProps {
   session: UserSession;
@@ -36,6 +37,8 @@ export default function OrganizationViews({ session, tenant, activeTab }: Organi
         return <EventsView session={session} tenant={tenant} />;
       case 'role-manager':
         return <RoleManagerView session={session} tenant={tenant} />;
+      case 'settings':
+        return <ProfileSettingsView session={session} tenant={tenant} />;
       default:
         return <BranchOverviewView session={session} tenant={tenant} />;
     }
@@ -52,6 +55,8 @@ export default function OrganizationViews({ session, tenant, activeTab }: Organi
         return <CareLogsView session={session} tenant={tenant} />;
       case 'contributions':
         return <ContributionsView session={session} tenant={tenant} />;
+      case 'settings':
+        return <ProfileSettingsView session={session} tenant={tenant} />;
       default:
         return <PastorOverviewView session={session} tenant={tenant} />;
     }
@@ -73,6 +78,8 @@ export default function OrganizationViews({ session, tenant, activeTab }: Organi
       return <EventsView session={session} tenant={tenant} />;
     case 'role-manager':
       return <RoleManagerView session={session} tenant={tenant} />;
+    case 'settings':
+      return <ProfileSettingsView session={session} tenant={tenant} />;
     default:
       return <BranchOverviewView session={session} tenant={tenant} />;
   }

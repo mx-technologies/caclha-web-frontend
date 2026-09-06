@@ -31,6 +31,7 @@ export interface UserSession {
   role: UserRole;
   avatarUrl?: string;
   tenantId?: string; // Null if global denomination level
+  phone?: string;
 }
 
 export interface MemberRecord {

@@ -563,6 +563,41 @@ export const cmsSlice = createSlice({
         };
         state.auditLogs = [newLog, ...state.auditLogs];
       }
+    },
+    updateUserPassword: (state, action: PayloadAction<{ newPassword: string }>) => {
+      if (state.session) {
+        const newLog: GlobalAuditLog = {
+          id: `log-${Date.now()}`,
+          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          level: 'info',
+          branchName: state.activeTenant?.name || 'Local Branch',
+          actor: state.session.name,
+          action: 'Updated administrator account security password'
+        };
+        state.auditLogs = [newLog, ...state.auditLogs];
+      }
+    },
+    updateUserProfile: (state, action: PayloadAction<{ name?: string; phone?: string; avatarUrl?: string }>) => {
+      if (state.session) {
+        state.session = {
+          ...state.session,
+          ...(action.payload.name && { name: action.payload.name }),
+          ...(action.payload.phone && { phone: action.payload.phone }),
+          ...(action.payload.avatarUrl && { avatarUrl: action.payload.avatarUrl })
+        };
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('caclha_session', JSON.stringify(state.session));
+        }
+        const newLog: GlobalAuditLog = {
+          id: `log-${Date.now()}`,
+          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          level: 'info',
+          branchName: state.activeTenant?.name || 'Local Branch',
+          actor: state.session.name,
+          action: 'Updated administrator profile details'
+        };
+        state.auditLogs = [newLog, ...state.auditLogs];
+      }
     }
   }
 });
@@ -601,7 +636,9 @@ export const {
   updateEvent,
   registerForEvent,
   assignVolunteer,
-  logEventAttendance
+  logEventAttendance,
+  updateUserPassword,
+  updateUserProfile
 } = cmsSlice.actions;
 
 export default cmsSlice.reducer;

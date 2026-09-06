@@ -33,6 +33,12 @@ import {
   Briefcase,
   Shield,
   Layers,
+  Share2,
+  Copy,
+  Link as LinkIcon,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
 } from 'lucide-react';
 
 interface MembersViewProps {
@@ -88,6 +94,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
   const [memberToDelete, setMemberToDelete] = useState<MemberRecord | null>(null);
 
   const [showMemberForm, setShowMemberForm] = useState(false);
+  const [showExtendedFields, setShowExtendedFields] = useState(false);
   const [memberSearch, setMemberSearch] = useState('');
   const [memberFilter, setMemberFilter] = useState<'all' | 'active' | 'inactive' | 'suspended'>('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -115,6 +122,24 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
   const [mServiceUnit, setMServiceUnit] = useState('');
   const [mGroup, setMGroup] = useState('Youth Fire');
 
+  // Random Member ID Generator
+  const generateRandomMemberId = () => {
+    const year = new Date().getFullYear();
+    const randomStr = Math.random().toString(36).substring(2, 7).toUpperCase();
+    return `CACLHA-${year}-${randomStr}`;
+  };
+
+  // Dynamic Profile Completion Link Copy
+  const handleCopyProfileLink = (m: MemberRecord) => {
+    const origin = window.location.origin;
+    const dynamicUrl = `${origin}/complete-profile?memberId=${encodeURIComponent(m.memberId || m.id)}&email=${encodeURIComponent(m.email)}`;
+    navigator.clipboard.writeText(dynamicUrl);
+    setFeedback({
+      type: 'success',
+      message: `Dynamic profile completion link for ${m.firstName} ${m.lastName} copied to clipboard! Share this link with the member.`,
+    });
+  };
+
   // ----------------------------------------------------
   // BACKEND MUTATIONS
   // ----------------------------------------------------
@@ -129,7 +154,12 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
       dispatch(addMember(res.data));
       refetchMembers();
       resetMemberForm();
-      setFeedback({ type: 'success', message: `Member ${res.data.firstName} ${res.data.lastName} registered successfully!` });
+      const dynamicUrl = `${window.location.origin}/complete-profile?memberId=${encodeURIComponent(res.data.memberId || res.data.id)}&email=${encodeURIComponent(res.data.email)}`;
+      navigator.clipboard.writeText(dynamicUrl);
+      setFeedback({
+        type: 'success',
+        message: `Member ${res.data.firstName} ${res.data.lastName} registered successfully! Profile completion link copied to clipboard.`,
+      });
     },
     onError: (err: any) => {
       setFeedback({ type: 'error', message: err.response?.data?.message || 'Failed to register member in backend.' });
@@ -209,12 +239,20 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
     setMServiceUnit('');
     setMGroup('Youth Fire');
     setShowMemberForm(false);
+    setShowExtendedFields(false);
     setSelectedMemberForEdit(null);
+  };
+
+  const openAddMember = () => {
+    resetMemberForm();
+    setMMemberId(generateRandomMemberId());
+    setShowExtendedFields(false);
+    setShowMemberForm(true);
   };
 
   const openEditMember = (m: MemberRecord) => {
     setSelectedMemberForEdit(m);
-    setMMemberId(m.memberId);
+    setMMemberId(m.memberId || generateRandomMemberId());
     setMFirst(m.firstName);
     setMMiddle(m.middleName || '');
     setMLast(m.lastName);
@@ -235,6 +273,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
     setMDepartment(m.department || '');
     setMServiceUnit(m.serviceUnit || '');
     setMGroup(m.smallGroup || 'Youth Fire');
+    setShowExtendedFields(true);
     setShowMemberForm(true);
   };
 
@@ -400,11 +439,8 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
           {/* Register Member CTA */}
           <button
             type="button"
-            onClick={() => {
-              resetMemberForm();
-              setShowMemberForm(true);
-            }}
-            className="flex items-center space-x-1.5 px-4 py-2 text-xs font-bold text-white rounded-xl shadow-lg transition-transform active:scale-95"
+            onClick={openAddMember}
+            className="flex items-center space-x-1.5 px-4 py-2 text-xs font-bold text-white rounded-xl shadow-lg transition-transform active:scale-95 cursor-pointer"
             style={{ backgroundColor: activeColor }}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -434,115 +470,54 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
           </h4>
 
           <form onSubmit={handleSaveMember} className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Column 1: Personal Information */}
-              <div className="space-y-4">
-                <h5 className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest border-b border-neutral-800 pb-1.5">
-                  1. Personal Information
+            {/* 1. Basic Profile Information */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
+                <h5 className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest flex items-center">
+                  <User className="w-3.5 h-3.5 mr-1.5 text-red-400" />
+                  1. Basic Profile Information
                 </h5>
+                <span className="text-[9px] text-neutral-500 font-medium">
+                  {selectedMemberForEdit ? 'Editing Existing Member' : 'Quick Onboarding Mode'}
+                </span>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">FIRST NAME *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Samuel"
-                      value={mFirst}
-                      onChange={(e) => setMFirst(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">MIDDLE NAME</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Oluwaseun"
-                      value={mMiddle}
-                      onChange={(e) => setMMiddle(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">LAST NAME *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Adeleke"
-                      value={mLast}
-                      onChange={(e) => setMLast(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">MEMBER ID</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. CACLHA-2026-042"
-                      value={mMemberId}
-                      onChange={(e) => setMMemberId(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800 font-mono"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">GENDER</label>
-                    <select
-                      value={mGender}
-                      onChange={(e) => setMGender(e.target.value as any)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    >
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">DATE OF BIRTH</label>
-                    <input
-                      type="date"
-                      value={mDob}
-                      onChange={(e) => setMDob(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">MARITAL STATUS</label>
-                    <select
-                      value={mMaritalStatus}
-                      onChange={(e) => setMMaritalStatus(e.target.value as any)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    >
-                      <option value="single">Single</option>
-                      <option value="married">Married</option>
-                      <option value="widowed">Widowed</option>
-                      <option value="divorced">Divorced</option>
-                    </select>
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-neutral-500">OCCUPATION / PROFESSION</label>
+                  <label className="text-[9px] font-bold text-neutral-500">FIRST NAME *</label>
                   <input
                     type="text"
-                    placeholder="e.g. Chartered Accountant, Teacher"
-                    value={mOccupation}
-                    onChange={(e) => setMOccupation(e.target.value)}
+                    required
+                    placeholder="e.g. Samuel"
+                    value={mFirst}
+                    onChange={(e) => setMFirst(e.target.value)}
+                    className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-bold text-neutral-500">MIDDLE NAME</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Oluwaseun"
+                    value={mMiddle}
+                    onChange={(e) => setMMiddle(e.target.value)}
+                    className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-bold text-neutral-500">LAST NAME *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Adeleke"
+                    value={mLast}
+                    onChange={(e) => setMLast(e.target.value)}
                     className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
                   />
                 </div>
               </div>
 
-              {/* Column 2: Contact & Church Integration */}
-              <div className="space-y-4">
-                <h5 className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest border-b border-neutral-800 pb-1.5">
-                  2. Contact & Assembly Integration
-                </h5>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[9px] font-bold text-neutral-500">EMAIL ADDRESS *</label>
                   <input
@@ -556,81 +531,202 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-neutral-500">PHONE NUMBER (WITH COUNTRY CODE)</label>
+                  <label className="text-[9px] font-bold text-neutral-500">PHONE NUMBER</label>
                   <PhoneInput
                     value={mPhone}
                     onChange={setMPhone}
                     placeholder="802 345 6789"
                   />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">CONGREGATION CATEGORY</label>
-                    <select
-                      value={mCategory}
-                      onChange={(e) => setMCategory(e.target.value as any)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[9px] font-bold text-neutral-500">MEMBER ID (AUTO-GENERATED)</label>
+                    <button
+                      type="button"
+                      onClick={() => setMMemberId(generateRandomMemberId())}
+                      className="text-[9px] font-bold text-red-400 hover:text-red-300 flex items-center space-x-1"
+                      title="Generate new random Member ID"
                     >
-                      <option value="member">Regular Member</option>
-                      <option value="first-timer">First Timer</option>
-                      <option value="visitor">Visitor</option>
-                      <option value="worker">Church Worker</option>
-                      <option value="minister">Minister</option>
-                      <option value="pastor">Pastor</option>
-                      <option value="elder">Elder</option>
-                      <option value="deacon">Deacon</option>
-                      <option value="executive">Executive</option>
-                    </select>
+                      <RefreshCw className="w-2.5 h-2.5" />
+                      <span>Regenerate</span>
+                    </button>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">CELL / SMALL GROUP</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Youth Fire, Men of Honor"
-                      value={mGroup}
-                      onChange={(e) => setMGroup(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">DEPARTMENT</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Music & Choir, Protocol"
-                      value={mDepartment}
-                      onChange={(e) => setMDepartment(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-neutral-500">MEMBERSHIP STATUS</label>
-                    <select
-                      value={mStatus}
-                      onChange={(e) => setMStatus(e.target.value as any)}
-                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                    >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                      <option value="suspended">Suspended</option>
-                    </select>
-                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. CACLHA-2026-X8F92"
+                    value={mMemberId}
+                    onChange={(e) => setMMemberId(e.target.value)}
+                    className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800 font-mono font-bold text-red-400"
+                  />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-neutral-500">RESIDENTIAL ADDRESS</label>
+                  <label className="text-[9px] font-bold text-neutral-500">CONGREGATION CATEGORY</label>
+                  <select
+                    value={mCategory}
+                    onChange={(e) => setMCategory(e.target.value as any)}
+                    className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                  >
+                    <option value="member">Regular Member</option>
+                    <option value="first-timer">First Timer</option>
+                    <option value="visitor">Visitor</option>
+                    <option value="worker">Church Worker</option>
+                    <option value="minister">Minister</option>
+                    <option value="pastor">Pastor</option>
+                    <option value="elder">Elder</option>
+                    <option value="deacon">Deacon</option>
+                    <option value="executive">Executive</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-bold text-neutral-500">CELL / SMALL GROUP</label>
                   <input
                     type="text"
-                    placeholder="e.g. Plot 12, Praise Avenue, Ikeja, Lagos"
-                    value={mAddress}
-                    onChange={(e) => setMAddress(e.target.value)}
+                    placeholder="e.g. Youth Fire, Men of Honor"
+                    value={mGroup}
+                    onChange={(e) => setMGroup(e.target.value)}
                     className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Collapsible Extended Profile Details */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowExtendedFields(!showExtendedFields)}
+                className="w-full py-2.5 px-4 bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 rounded-xl text-xs font-bold text-neutral-300 flex items-center justify-between transition-colors"
+              >
+                <div className="flex items-center space-x-2">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{showExtendedFields ? 'Hide Extended Profile Details' : 'Show Extended Profile Details (Address, DOB, Occupation...)'}</span>
+                </div>
+                {showExtendedFields ? <ChevronUp className="w-4 h-4 text-neutral-500" /> : <ChevronDown className="w-4 h-4 text-neutral-500" />}
+              </button>
+
+              {showExtendedFields && (
+                <div className="p-4 mt-3 bg-neutral-950/60 rounded-2xl border border-neutral-800/80 space-y-4 animate-in fade-in">
+                  <h5 className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest border-b border-neutral-800 pb-1.5">
+                    2. Extended Profile Information
+                  </h5>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">GENDER</label>
+                      <select
+                        value={mGender}
+                        onChange={(e) => setMGender(e.target.value as any)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      >
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">DATE OF BIRTH</label>
+                      <input
+                        type="date"
+                        value={mDob}
+                        onChange={(e) => setMDob(e.target.value)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">MARITAL STATUS</label>
+                      <select
+                        value={mMaritalStatus}
+                        onChange={(e) => setMMaritalStatus(e.target.value as any)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      >
+                        <option value="single">Single</option>
+                        <option value="married">Married</option>
+                        <option value="widowed">Widowed</option>
+                        <option value="divorced">Divorced</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">OCCUPATION / PROFESSION</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Chartered Accountant, Teacher"
+                        value={mOccupation}
+                        onChange={(e) => setMOccupation(e.target.value)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">STATE OF ORIGIN</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Lagos State"
+                        value={mState}
+                        onChange={(e) => setMState(e.target.value)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">BAPTISM STATUS</label>
+                      <select
+                        value={mBaptismStatus}
+                        onChange={(e) => setMBaptismStatus(e.target.value as any)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      >
+                        <option value="baptized">Water Baptized</option>
+                        <option value="unbaptized">Unbaptized</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">DEPARTMENT</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Music & Choir, Protocol"
+                        value={mDepartment}
+                        onChange={(e) => setMDepartment(e.target.value)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-neutral-500">MEMBERSHIP STATUS</label>
+                      <select
+                        value={mStatus}
+                        onChange={(e) => setMStatus(e.target.value as any)}
+                        className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                      >
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="suspended">Suspended</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] font-bold text-neutral-500">RESIDENTIAL ADDRESS</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Plot 12, Praise Avenue, Ikeja, Lagos"
+                      value={mAddress}
+                      onChange={(e) => setMAddress(e.target.value)}
+                      className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Form Actions */}
@@ -759,6 +855,15 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
 
                         <button
                           type="button"
+                          onClick={() => handleCopyProfileLink(m)}
+                          title="Copy Dynamic Profile Completion Link"
+                          className="p-1.5 rounded-lg bg-neutral-950 border border-neutral-800 hover:border-sky-700/60 text-sky-400 hover:text-sky-300 transition-colors"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => openEditMember(m)}
                           title="Edit Profile"
                           className="p-1.5 rounded-lg bg-neutral-950 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-white transition-colors"
@@ -849,6 +954,14 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
                     >
                       {selectedMemberForView.status}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyProfileLink(selectedMemberForView)}
+                      className="px-2.5 py-1 rounded-lg bg-sky-950/60 border border-sky-500/30 hover:bg-sky-900/50 text-sky-300 text-[10px] font-bold transition-all flex items-center space-x-1 ml-auto cursor-pointer"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      <span>Copy Profile Link</span>
+                    </button>
                   </div>
                 </div>
               </div>

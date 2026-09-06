@@ -4,7 +4,7 @@ import { UserSession, Tenant, UserRole } from '../../types';
 import {
   Menu, X, LogOut, Shield, MapPin, Bell, Globe,
   Activity, Users, DollarSign, BookOpen, Layers,
-  ListCollapse, UserCheck, Calendar, ClipboardList
+  ListCollapse, UserCheck, Calendar, ClipboardList, Settings
 } from 'lucide-react';
 
 interface DashboardShellProps {
@@ -53,14 +53,16 @@ export default function DashboardShell({
           { id: 'attendance', label: 'Attendance Tracker', icon: ClipboardList },
           { id: 'cell-groups', label: 'Cell Groups', icon: Users },
           { id: 'events', label: 'Events & Programs', icon: Calendar },
-          { id: 'role-manager', label: 'Administration', icon: UserCheck }
+          { id: 'role-manager', label: 'Administration', icon: UserCheck },
+          { id: 'settings', label: 'Profile & Settings', icon: Settings }
         ];
       case 'organization-administrator':
         return [
           { id: 'overview', label: 'Spiritual Overview', icon: Calendar },
           { id: 'sermons', label: 'Sermon Manager', icon: BookOpen },
           { id: 'care-logs', label: 'Counseling & Care', icon: ListCollapse },
-          { id: 'contributions', label: 'Log Contributions', icon: ClipboardList }
+          { id: 'contributions', label: 'Log Contributions', icon: ClipboardList },
+          { id: 'settings', label: 'Profile & Settings', icon: Settings }
         ];
       default:
         return [];
@@ -130,17 +132,22 @@ export default function DashboardShell({
 
         {/* Sidebar Footer User Profile */}
         <div className="p-4 border-t border-neutral-900/60 space-y-3">
-          <div className="flex items-center space-x-3 p-3 bg-neutral-950/40 rounded-2xl border border-neutral-900/40">
+          <Link
+            to="/settings"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center space-x-3 p-3 bg-neutral-950/40 hover:bg-neutral-950/80 rounded-2xl border border-neutral-900/40 hover:border-neutral-800 transition-all cursor-pointer group"
+          >
             <img
               src={session.avatarUrl}
               alt={session.name}
-              className="w-9 h-9 rounded-xl object-cover border border-neutral-800"
+              className="w-9 h-9 rounded-xl object-cover border border-neutral-800 group-hover:border-neutral-700"
             />
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-neutral-200 truncate">{session.name}</p>
+              <p className="text-[10px] font-bold text-neutral-200 group-hover:text-white truncate transition-colors">{session.name}</p>
               <p className="text-[8px] text-neutral-500 font-bold uppercase truncate">{session.role.replace(/[-_]/g, ' ')}</p>
             </div>
-          </div>
+            <Settings className="w-3.5 h-3.5 text-neutral-500 group-hover:text-neutral-300 transition-colors" />
+          </Link>
           <button
             onClick={onLogout}
             className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl border border-neutral-900 hover:border-neutral-800 bg-neutral-950/60 hover:bg-neutral-900/40 text-neutral-400 hover:text-white transition-all text-xs font-bold"

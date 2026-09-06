@@ -4,9 +4,9 @@ import { Routes, Route, Navigate, useNavigate, useParams, Link } from 'react-rou
 import { store } from './lib/store';
 import { useAppSelector, useAppDispatch } from './lib/hooks';
 import { login, logout, updateSession } from './lib/features/cms/cmsSlice';
-import AuthGateway from './components/auth/AuthGateway';
 import DenominationLogin from './components/auth/DenominationLogin';
 import OrganizationLogin from './components/auth/OrganizationLogin';
+import CompleteProfileView from './components/auth/CompleteProfileView';
 import DashboardShell from './components/dashboard/DashboardShell';
 import DenominationViews from './components/dashboard/DenominationViews';
 import OrganizationViews from './components/dashboard/OrganizationViews';
@@ -79,7 +79,8 @@ function CmsAppContent() {
       <Routes>
         <Route path="/admin-login" element={session ? <Navigate to="/overview" /> : <DenominationLogin onLoginSuccess={handleLogin} />} />
         <Route path="/organization-login" element={session ? <Navigate to="/overview" /> : <OrganizationLogin onLoginSuccess={handleLogin} />} />
-        <Route path="/" element={session ? <Navigate to="/overview" /> : <AuthGateway />} />
+        <Route path="/complete-profile" element={<CompleteProfileView />} />
+        <Route path="/" element={session ? <Navigate to="/overview" /> : <Navigate to="/organization-login" replace />} />
         <Route path="/:tab" element={<DashboardRouter />} />
       </Routes>
 
