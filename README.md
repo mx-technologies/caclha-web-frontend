@@ -4,6 +4,10 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 First, run the development server:
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> b9c40cc0d3379f40b1b59ec14bac11b1adfcc392
 ```bash
 npm run dev
 # or
