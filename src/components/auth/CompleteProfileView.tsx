@@ -377,11 +377,27 @@ export default function CompleteProfileView() {
                   <label className="text-[10px] font-bold text-neutral-400 uppercase">Department</label>
                   <input
                     type="text"
+                    list="complete-profile-departments-list"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    placeholder="e.g. Music & Choir, Protocol"
+                    placeholder="Select or enter department..."
                     className="w-full bg-neutral-950 border border-neutral-800 text-white text-xs rounded-xl px-4 py-3 focus:outline-none focus:border-red-500/60"
                   />
+                  <datalist id="complete-profile-departments-list">
+                    <option value="Asset Management" />
+                    <option value="Children" />
+                    <option value="Choir" />
+                    <option value="Drama" />
+                    <option value="Evangelism" />
+                    <option value="Home Cell" />
+                    <option value="Multimedia" />
+                    <option value="Prayer" />
+                    <option value="Sanctuary Keeping" />
+                    <option value="Sunday School" />
+                    <option value="Teenagers" />
+                    <option value="Ushering" />
+                    <option value="Workers' Development" />
+                  </datalist>
                 </div>
 
                 <div className="space-y-1">

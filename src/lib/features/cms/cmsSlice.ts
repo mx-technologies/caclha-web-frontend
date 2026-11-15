@@ -92,6 +92,12 @@ export const cmsSlice = createSlice({
     setMembers: (state, action: PayloadAction<MemberRecord[]>) => {
       state.members = action.payload;
     },
+    setDepartments: (state, action: PayloadAction<Department[]>) => {
+      state.departments = action.payload;
+    },
+    setCellGroups: (state, action: PayloadAction<CellGroup[]>) => {
+      state.cellGroups = action.payload;
+    },
     logout: (state) => {
       if (state.session) {
         const newLog: GlobalAuditLog = {
@@ -608,6 +614,8 @@ export const {
   updateSession, 
   setTenants,
   setMembers,
+  setDepartments,
+  setCellGroups,
   addTenant, 
   addMember, 
   editMember,

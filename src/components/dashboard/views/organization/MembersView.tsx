@@ -694,11 +694,27 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
                       <label className="text-[9px] font-bold text-neutral-500">DEPARTMENT</label>
                       <input
                         type="text"
-                        placeholder="e.g. Music & Choir, Protocol"
+                        list="church-departments-list"
+                        placeholder="Select or enter department..."
                         value={mDepartment}
                         onChange={(e) => setMDepartment(e.target.value)}
                         className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
                       />
+                      <datalist id="church-departments-list">
+                        <option value="Asset Management" />
+                        <option value="Children" />
+                        <option value="Choir" />
+                        <option value="Drama" />
+                        <option value="Evangelism" />
+                        <option value="Home Cell" />
+                        <option value="Multimedia" />
+                        <option value="Prayer" />
+                        <option value="Sanctuary Keeping" />
+                        <option value="Sunday School" />
+                        <option value="Teenagers" />
+                        <option value="Ushering" />
+                        <option value="Workers' Development" />
+                      </datalist>
                     </div>
 
                     <div className="space-y-1">
