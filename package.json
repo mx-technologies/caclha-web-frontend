@@ -1,35 +1,4 @@
 {
-<<<<<<< HEAD
-  "name": "web-frontend",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "@reduxjs/toolkit": "^2.12.0",
-    "@tanstack/react-query": "^5.101.2",
-    "axios": "^1.18.1",
-    "lucide-react": "^1.17.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "react-redux": "^9.3.0",
-    "react-router-dom": "^7.18.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^4.3.4",
-    "eslint": "^9",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vite": "^6.0.0"
-=======
   "name": "cva-website",
   "version": "0.1.0",
   "private": true,
@@ -103,6 +72,5 @@
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
->>>>>>> b9c40cc0d3379f40b1b59ec14bac11b1adfcc392
   }
 }
