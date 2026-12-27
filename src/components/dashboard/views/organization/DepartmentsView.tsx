@@ -11,7 +11,10 @@ import {
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, Department } from '../../../../types';
+<<<<<<< HEAD
 import Modal from '../../../common/Modal';
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { 
   Plus, 
   Eye, 
@@ -319,7 +322,11 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
           </div>
           <button
             onClick={() => {
+<<<<<<< HEAD
               setShowDeptForm(true);
+=======
+              setShowDeptForm(!showDeptForm);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
               setDName('');
               setDLeaderId('');
               setDDescription('');
@@ -333,6 +340,7 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* Create Department Modal */}
       <Modal
         open={showDeptForm}
@@ -341,6 +349,12 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
         description="Create a ministry department and assign a leader."
       >
         <div className="space-y-4">
+=======
+      {/* Create Department Form */}
+      {showDeptForm && (
+        <div className="glass-panel p-6 rounded-2xl border border-neutral-800 space-y-4 shadow-xl">
+          <h4 className="text-xs font-bold text-white uppercase tracking-wider">New Department Setup</h4>
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">Department Name</label>
@@ -394,7 +408,11 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
             </button>
           </div>
         </div>
+<<<<<<< HEAD
       </Modal>
+=======
+      )}
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
       {/* Department Cards Grid */}
       {filteredDepartments.length === 0 ? (

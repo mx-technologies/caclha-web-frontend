@@ -8,11 +8,17 @@ import {
   suspendMember,
   deleteMember,
   setMembers,
+<<<<<<< HEAD
   setCellGroups,
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, MemberRecord, CellGroup } from '../../../../types';
 import Modal from '../../../common/Modal';
+=======
+} from '../../../../lib/features/cms/cmsSlice';
+import { RootState } from '../../../../lib/store';
+import { Tenant, UserSession, MemberRecord } from '../../../../types';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import PhoneInput from '../../../common/PhoneInput';
 import PhoneDisplay from '../../../common/PhoneDisplay';
 import {
@@ -50,7 +56,11 @@ interface MembersViewProps {
 
 export default function MembersView({ session, tenant }: MembersViewProps) {
   const dispatch = useAppDispatch();
+<<<<<<< HEAD
   const { members, cellGroups } = useAppSelector((state: RootState) => state.cms);
+=======
+  const { members } = useAppSelector((state: RootState) => state.cms);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   const activeColor = tenant.primaryColor || '#dc2626';
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
@@ -87,6 +97,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
     }
   }, [backendMembers, dispatch]);
 
+<<<<<<< HEAD
   const { data: backendCells } = useQuery<CellGroup[]>({
     queryKey: ['organization-cells', tenant.id],
     queryFn: async () => {
@@ -108,6 +119,8 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
     (c) => c.tenantId === tenant.id || !c.tenantId,
   );
 
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   const displayMembersList = backendMembers && backendMembers.length > 0 ? backendMembers : members;
   const branchMembers = displayMembersList.filter((m) => m.tenantId === tenant.id || !m.tenantId);
 
@@ -472,6 +485,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* Add / Edit Member Modal */}
       <Modal
         open={showMemberForm}
@@ -484,6 +498,28 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
         }
         description="Complete member details, ministry assignment, and contact info."
       >
+=======
+      {/* Add / Edit Member Form Modal / Block */}
+      {showMemberForm && (
+        <div
+          className="glass-panel p-6 rounded-2xl border transition-all"
+          style={{ borderColor: `${activeColor}40` }}
+        >
+          <h4 className="text-xs font-bold text-white mb-4 uppercase tracking-wider flex items-center">
+            {selectedMemberForEdit ? (
+              <>
+                <Edit2 className="w-4 h-4 mr-1.5" style={{ color: activeColor }} />
+                Update Member Profile: {selectedMemberForEdit.firstName} {selectedMemberForEdit.lastName}
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4 mr-1.5" style={{ color: activeColor }} />
+                Register New Assembly Member
+              </>
+            )}
+          </h4>
+
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
           <form onSubmit={handleSaveMember} className="space-y-6">
             {/* 1. Basic Profile Information */}
             <div className="space-y-4">
@@ -599,6 +635,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
 
                 <div className="space-y-1">
                   <label className="text-[9px] font-bold text-neutral-500">CELL / SMALL GROUP</label>
+<<<<<<< HEAD
                   <select
                     value={mGroup}
                     onChange={(e) => setMGroup(e.target.value)}
@@ -614,6 +651,15 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
                       <option value={mGroup}>{mGroup}</option>
                     )}
                   </select>
+=======
+                  <input
+                    type="text"
+                    placeholder="e.g. Youth Fire, Men of Honor"
+                    value={mGroup}
+                    onChange={(e) => setMGroup(e.target.value)}
+                    className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
+                  />
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                 </div>
               </div>
             </div>
@@ -789,7 +835,12 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
               </button>
             </div>
           </form>
+<<<<<<< HEAD
       </Modal>
+=======
+        </div>
+      )}
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
       {/* Members Directory Table Panel */}
       <div className="glass-panel rounded-2xl border border-neutral-900/60 overflow-hidden">

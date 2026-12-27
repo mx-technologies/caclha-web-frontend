@@ -1,7 +1,12 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setTenants, setMembers } from '../../../../lib/features/cms/cmsSlice';
+=======
+import React, { useState } from 'react';
+import { useAppSelector } from '../../../../lib/hooks';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import PhoneDisplay from '../../../common/PhoneDisplay';
@@ -12,6 +17,7 @@ interface GlobalMembersViewProps {
 }
 
 export default function GlobalMembersView({ session }: GlobalMembersViewProps) {
+<<<<<<< HEAD
   const dispatch = useAppDispatch();
   const { tenants, members } = useAppSelector((state: RootState) => state.cms);
   const [memberSearch, setMemberSearch] = useState('');
@@ -32,6 +38,10 @@ export default function GlobalMembersView({ session }: GlobalMembersViewProps) {
     };
     fetchData();
   }, [baseUrl, dispatch]);
+=======
+  const { tenants, members } = useAppSelector((state: RootState) => state.cms);
+  const [memberSearch, setMemberSearch] = useState('');
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   const filteredMembers = members.filter(m => {
     const fullName = `${m.firstName} ${m.lastName}`.toLowerCase();

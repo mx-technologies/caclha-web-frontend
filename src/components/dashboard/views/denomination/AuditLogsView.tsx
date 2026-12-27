@@ -1,7 +1,12 @@
+<<<<<<< HEAD
 import React, { useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setAuditLogs } from '../../../../lib/features/cms/cmsSlice';
+=======
+import React from 'react';
+import { useAppSelector } from '../../../../lib/hooks';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 
@@ -10,6 +15,7 @@ interface AuditLogsViewProps {
 }
 
 export default function AuditLogsView({ session }: AuditLogsViewProps) {
+<<<<<<< HEAD
   const dispatch = useAppDispatch();
   const { auditLogs } = useAppSelector((state: RootState) => state.cms);
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
@@ -27,6 +33,9 @@ export default function AuditLogsView({ session }: AuditLogsViewProps) {
     };
     fetchLogs();
   }, [baseUrl, dispatch]);
+=======
+  const { auditLogs } = useAppSelector((state: RootState) => state.cms);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   return (
     <div className="space-y-6">

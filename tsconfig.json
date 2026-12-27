@@ -1,7 +1,19 @@
 {
   "compilerOptions": {
     "target": "ES2017",
+<<<<<<< HEAD
     "lib": ["dom", "dom.iterable", "esnext"],
+=======
+<<<<<<< HEAD
+    "lib": ["dom", "dom.iterable", "esnext"],
+=======
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+>>>>>>> b9c40cc0d3379f40b1b59ec14bac11b1adfcc392
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -12,6 +24,10 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
     "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"]
@@ -19,4 +35,31 @@
   },
   "include": ["src", "vite.config.ts"],
   "exclude": ["node_modules", "dist"]
+<<<<<<< HEAD
+=======
+=======
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+>>>>>>> b9c40cc0d3379f40b1b59ec14bac11b1adfcc392
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 }

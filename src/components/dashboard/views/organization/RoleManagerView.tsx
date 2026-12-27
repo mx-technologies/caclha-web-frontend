@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
@@ -8,6 +9,17 @@ import {
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, PlatformUser } from '../../../../types';
 import Modal from '../../../common/Modal';
+=======
+import React, { useState } from 'react';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { 
+  addPlatformUser, 
+  updatePlatformUser, 
+  deletePlatformUser 
+} from '../../../../lib/features/cms/cmsSlice';
+import { RootState } from '../../../../lib/store';
+import { Tenant, UserSession, PlatformUser } from '../../../../types';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { UserPlus, Edit2, Trash2 } from 'lucide-react';
 
 interface RoleManagerViewProps {
@@ -19,7 +31,10 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
   const dispatch = useAppDispatch();
   const { platformUsers, auditLogs } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
+<<<<<<< HEAD
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   const branchPlatformUsers = platformUsers.filter(u => u.tenantId === tenant.id);
   const branchAuditLogs = auditLogs.filter(l => l.branchName === tenant.name || l.branchName === 'System Core');
@@ -32,6 +47,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
   const [uPermissions, setUPermissions] = useState<string[]>([]);
   const [selectedUserForEdit, setSelectedUserForEdit] = useState<PlatformUser | null>(null);
 
+<<<<<<< HEAD
   const fetchUsersAndLogs = async () => {
     try {
       const [usersRes, logsRes] = await Promise.all([
@@ -53,6 +69,8 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
     fetchUsersAndLogs();
   }, [tenant.id, tenant.code, tenant.name]);
 
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
@@ -62,7 +80,11 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
         </div>
         <button
           onClick={() => {
+<<<<<<< HEAD
             setShowUserForm(true);
+=======
+            setShowUserForm(!showUserForm);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
             setUName('');
             setUEmail('');
             setURole('member');
@@ -77,6 +99,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
         </button>
       </div>
 
+<<<<<<< HEAD
       <Modal
         open={showUserForm}
         onClose={() => setShowUserForm(false)}
@@ -84,6 +107,13 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
         description="Configure role and scoped system privileges for this branch user."
       >
         <div className="space-y-4">
+=======
+      {showUserForm && (
+        <div className="glass-panel p-6 rounded-2xl border border-neutral-900 space-y-4">
+          <h4 className="text-xs font-bold text-white uppercase">
+            {selectedUserForEdit ? 'Edit Platform Permissions' : 'New Platform User Assignment'}
+          </h4>
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">User Name</label>
@@ -131,10 +161,18 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
               {[
                 { id: 'manage_members', label: 'Congregation Registry' },
                 { id: 'manage_departments', label: 'Department Access' },
+<<<<<<< HEAD
                 { id: 'manage_cells', label: 'Cell Management' },
                 { id: 'manage_events', label: 'Schedule Events' },
                 { id: 'publish_sermons', label: 'Sermon Manager' },
                 { id: 'manage_roles', label: 'Administration & Roles' }
+=======
+                { id: 'manage_attendance', label: 'Log Attendance' },
+                { id: 'manage_cells', label: 'Cell Management' },
+                { id: 'manage_events', label: 'Schedule Events' },
+                { id: 'manage_finances', label: 'Finance Ledgers' },
+                { id: 'publish_sermons', label: 'Sermon Manager' }
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
               ].map(p => {
                 const hasPerm = uPermissions.includes(p.id);
                 return (
@@ -173,6 +211,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
               Cancel
             </button>
             <button
+<<<<<<< HEAD
               onClick={async () => {
                 if (!uName || !uEmail) return;
                 try {
@@ -195,6 +234,25 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
                   await fetchUsersAndLogs();
                 } catch (err) {
                   console.error('Failed to save platform user:', err);
+=======
+              onClick={() => {
+                if (!uName || !uEmail) return;
+                if (selectedUserForEdit) {
+                  dispatch(updatePlatformUser({
+                    ...selectedUserForEdit,
+                    role: uRole,
+                    permissions: uPermissions
+                  }));
+                } else {
+                  dispatch(addPlatformUser({
+                    tenantId: tenant.id,
+                    name: uName,
+                    email: uEmail,
+                    role: uRole,
+                    status: 'active',
+                    permissions: uPermissions
+                  }));
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                 }
                 setShowUserForm(false);
               }}
@@ -205,7 +263,11 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
             </button>
           </div>
         </div>
+<<<<<<< HEAD
       </Modal>
+=======
+      )}
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
       <div className="glass-panel rounded-2xl border border-neutral-900 overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
@@ -255,6 +317,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
+<<<<<<< HEAD
                     onClick={async () => {
                       try {
                         await axios.delete(`${baseUrl}/v1/organization/users/${user.id}`);
@@ -262,6 +325,10 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
                       } catch (err) {
                         console.error('Failed to delete platform user:', err);
                       }
+=======
+                    onClick={() => {
+                      dispatch(deletePlatformUser(user.id));
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                     }}
                     className="p-1 hover:text-red-400 transition-colors"
                   >

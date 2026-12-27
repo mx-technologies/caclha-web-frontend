@@ -92,6 +92,7 @@ export const cmsSlice = createSlice({
     setMembers: (state, action: PayloadAction<MemberRecord[]>) => {
       state.members = action.payload;
     },
+<<<<<<< HEAD
     setFinances: (state, action: PayloadAction<FinancialRecord[]>) => {
       state.finances = action.payload;
     },
@@ -104,18 +105,23 @@ export const cmsSlice = createSlice({
     setPlatformUsers: (state, action: PayloadAction<PlatformUser[]>) => {
       state.platformUsers = action.payload;
     },
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
     setDepartments: (state, action: PayloadAction<Department[]>) => {
       state.departments = action.payload;
     },
     setCellGroups: (state, action: PayloadAction<CellGroup[]>) => {
       state.cellGroups = action.payload;
     },
+<<<<<<< HEAD
     setAttendanceSessions: (state, action: PayloadAction<AttendanceSession[]>) => {
       state.attendanceSessions = action.payload;
     },
     setEvents: (state, action: PayloadAction<EventProgram[]>) => {
       state.events = action.payload;
     },
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
     logout: (state) => {
       if (state.session) {
         const newLog: GlobalAuditLog = {
@@ -632,6 +638,7 @@ export const {
   updateSession, 
   setTenants,
   setMembers,
+<<<<<<< HEAD
   setFinances,
   setSermons,
   setAuditLogs,
@@ -640,6 +647,10 @@ export const {
   setCellGroups,
   setAttendanceSessions,
   setEvents,
+=======
+  setDepartments,
+  setCellGroups,
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   addTenant, 
   addMember, 
   editMember,

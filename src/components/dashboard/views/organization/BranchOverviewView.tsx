@@ -6,7 +6,10 @@ import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setMembers } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, MemberRecord } from '../../../../types';
+<<<<<<< HEAD
 import { hasPermission } from '../../../../lib/permissions';
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import PhoneDisplay from '../../../common/PhoneDisplay';
 import {
   Users,
@@ -81,9 +84,34 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
   // Resolved Data (Fallback to Redux/Props if still loading)
   const currentTenant = overviewData?.tenant || tenant;
   const stats = overviewData?.stats;
+<<<<<<< HEAD
   const scheduleItems = overviewData?.schedule || [];
 
   const displayMembersList = backendMembers || members;
+=======
+  const scheduleItems = overviewData?.schedule || [
+    {
+      id: 'sch-1',
+      title: 'Sunday Service Preparation',
+      time: 'Saturday 16:00',
+      description: 'Scheduled for Saturday 16:00. Ushers and Audio team checklist verification.',
+    },
+    {
+      id: 'sch-2',
+      title: 'Mid-Week Bible Study',
+      time: 'Wednesday 18:30',
+      description: "Wednesday 18:30. Theme: 'Walking in Righteousness'. Preacher: Pastor David Thompson.",
+    },
+    {
+      id: 'sch-3',
+      title: 'Workers Monthly Spiritual Vigil',
+      time: 'Last Friday 23:00',
+      description: 'All church workers and departmental executives spiritual refresh.',
+    },
+  ];
+
+  const displayMembersList = backendMembers && backendMembers.length > 0 ? backendMembers : members;
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   const recentDisplayMembers =
     overviewData?.recentMembers && overviewData.recentMembers.length > 0
       ? overviewData.recentMembers
@@ -94,6 +122,7 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
   const guestMembersCount =
     stats?.guestMembers ??
     displayMembersList.filter((m) => m.category === 'first-timer' || m.category === 'visitor').length;
+<<<<<<< HEAD
   const totalRegisteredCount = stats?.totalRegistered ?? displayMembersList.length;
 
   const isRefreshing = isOverviewLoading || isOverviewRefetching || isMembersLoading;
@@ -113,6 +142,38 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
               Real-time congregational attendance, departmental rosters, and administrative records synced from the backend.
+=======
+  const totalRegisteredCount = stats?.totalRegistered || currentTenant.memberCount || displayMembersList.length;
+
+  const isRefreshing = isOverviewLoading || isOverviewRefetching || isMembersLoading;
+
+  return (
+    <div className="space-y-6">
+      {/* Executive Welcome & Organization Hero Banner */}
+      <div
+        className="relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-neutral-800 bg-gradient-to-r from-neutral-900 via-neutral-900/90 to-neutral-950 shadow-2xl"
+        style={{
+          boxShadow: `0 20px 40px -15px ${activeColor}25`,
+        }}
+      >
+        <div
+          className="absolute -right-16 -top-16 w-72 h-72 rounded-full blur-3xl opacity-20 pointer-events-none"
+          style={{ backgroundColor: activeColor }}
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3">
+
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Welcome back,{' '}
+              <span className="bg-gradient-to-r from-white via-neutral-100 to-neutral-300 bg-clip-text text-transparent">
+                {session.name}
+              </span>
+            </h2>
+
+            <p className="text-xs text-neutral-400 max-w-2xl leading-relaxed">
+              Real-time congregational attendance, departmental rosters, and administrative records are live-synced from the
+              backend database.
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
             </p>
           </div>
 
@@ -156,15 +217,25 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
         </div>
 
         {/* Weekly Services Card */}
+<<<<<<< HEAD
         {canViewMinistries && (
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
         <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group hover:border-neutral-700/80 transition-all">
           <div className="flex justify-between items-start">
             <div className="space-y-1">
               <span className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider">
+<<<<<<< HEAD
                 Ministries &amp; Cells
               </span>
               <h3 className="text-2xl font-black tracking-tight text-white">
                 {stats?.weeklyServices?.count ?? 0} Active
+=======
+                Weekly Services
+              </span>
+              <h3 className="text-2xl font-black tracking-tight text-white">
+                {stats?.weeklyServices?.count || 4} Scheduled
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
               </h3>
             </div>
             <div className="p-2.5 rounded-xl transition-transform group-hover:scale-105" style={{ backgroundColor: `${activeColor}15` }}>
@@ -172,6 +243,7 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
             </div>
           </div>
           <div className="mt-4 text-[10px] text-neutral-400 truncate">
+<<<<<<< HEAD
             {stats?.weeklyServices?.schedule || 'Departments & Cell Groups'}
           </div>
         </div>
@@ -179,14 +251,28 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
 
         {/* Staff & Ministers Card */}
         {canViewStaff && (
+=======
+            {stats?.weeklyServices?.schedule || 'Sunday Main, Wednesday Power, Friday Prayer, Cells'}
+          </div>
+        </div>
+
+        {/* Staff & Ministers Card */}
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
         <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group hover:border-neutral-700/80 transition-all">
           <div className="flex justify-between items-start">
             <div className="space-y-1">
               <span className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider">
+<<<<<<< HEAD
                 Staff &amp; Ministers
               </span>
               <h3 className="text-2xl font-black tracking-tight text-white">
                 {stats?.staffAndMinisters?.count ?? 0} Active Roles
+=======
+                Staff & Ministers
+              </span>
+              <h3 className="text-2xl font-black tracking-tight text-white">
+                {stats?.staffAndMinisters?.count || 8} Active Roles
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
               </h3>
             </div>
             <div className="p-2.5 rounded-xl transition-transform group-hover:scale-105" style={{ backgroundColor: `${activeColor}15` }}>
@@ -194,16 +280,25 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
             </div>
           </div>
           <div className="mt-4 text-[10px] text-neutral-400 truncate">
+<<<<<<< HEAD
             {stats?.staffAndMinisters?.summary || 'No staff or ministers assigned yet'}
           </div>
         </div>
         )}
+=======
+            {stats?.staffAndMinisters?.summary || '1 Pastor, 1 Treasurer, 2 Deacons, 4 Ushers'}
+          </div>
+        </div>
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
       </div>
 
       {/* Main Content Grid: Congregation Register & Schedule */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quick List of Registered Members */}
+<<<<<<< HEAD
         {canManageMembers && (
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
         <div className="lg:col-span-2 space-y-4">
           <div className="bg-neutral-900/40 p-5 rounded-2xl border border-neutral-900/60 flex justify-between items-center">
             <div>
@@ -328,7 +423,10 @@ export default function BranchOverviewView({ session, tenant }: BranchOverviewVi
             </div>
           </div>
         </div>
+<<<<<<< HEAD
         )}
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
         {/* Pastor & Staff Schedule / Announcements */}
         <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-6">

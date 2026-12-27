@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { UserSession, MemberRecord } from '../../../../types';
@@ -7,12 +8,17 @@ import { Search, ShieldCheck } from 'lucide-react';
 interface MinisterItem extends MemberRecord {
   branchName?: string;
 }
+=======
+import React from 'react';
+import { UserSession } from '../../../../types';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
 interface MinistersViewProps {
   session: UserSession;
 }
 
 export default function MinistersView({ session }: MinistersViewProps) {
+<<<<<<< HEAD
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
   const [ministers, setMinisters] = useState<MinisterItem[]>([]);
   const [search, setSearch] = useState('');
@@ -90,6 +96,13 @@ export default function MinistersView({ session }: MinistersViewProps) {
             )}
           </tbody>
         </table>
+=======
+  return (
+    <div className="space-y-6">
+      <div className="bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
+        <h3 className="text-sm font-bold text-white mb-2">Ordained Ministers</h3>
+        <p className="text-xs text-neutral-400">Ordination records and minister credentials.</p>
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
       </div>
     </div>
   );

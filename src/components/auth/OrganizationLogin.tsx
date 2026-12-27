@@ -31,6 +31,7 @@ export default function OrganizationLogin({ onLoginSuccess }: OrganizationLoginP
       return response.data;
     },
     onSuccess: (data) => {
+<<<<<<< HEAD
       if (!data?.accessToken || !data?.data?.id) {
         setError('Invalid authentication response from server.');
         return;
@@ -101,6 +102,59 @@ export default function OrganizationLogin({ onLoginSuccess }: OrganizationLoginP
           data.data?.avatarUrl ||
           `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=dc2626&textColor=ffffff`,
         tenantId: activeTenant.id,
+=======
+      // Store JWT token if returned
+      if (data.accessToken) {
+        localStorage.setItem('accessToken', data.accessToken);
+      }
+
+      // Database tenant payload returned from API
+      const apiTenant: Tenant | undefined = data.data?.tenant
+        ? {
+            id: data.data.tenant.id,
+            name: data.data.tenant.name,
+            denomination: 'Christ Apostolic Church - Lighthouse Assembly',
+            city: data.data.tenant.city || 'Lagos',
+            state: 'Lagos State',
+            primaryColor: data.data.tenant.primaryColor || '#dc2626',
+            memberCount: data.data.tenant.memberCount || 250,
+            establishedYear: 2012,
+            code: data.data.tenant.code,
+            address: data.data.tenant.address || '12 Praise Avenue, Ikeja, Lagos',
+            phone: data.data.tenant.phone || '+234 801 234 5678',
+            email: data.data.tenant.email || 'admin@caclha.org',
+            status: (data.data.tenant.status as any) || 'active',
+          }
+        : undefined;
+
+      const activeTenant = apiTenant || tenants.find((t) => t.id === data.data?.tenantId) || tenants[0];
+
+      // Format role
+      let userRole: any = data.data?.role;
+      if (userRole === 'organization_admin' || userRole === 'organization-super-administrator') {
+        userRole = 'organization-super-administrator';
+      } else if (userRole === 'organization-administrator') {
+        userRole = 'organization-administrator';
+      } else if (userRole === 'denomination-super-administrator') {
+        userRole = 'denomination-super-administrator';
+      } else if (userRole === 'denomination-administrator') {
+        userRole = 'denomination-administrator';
+      } else {
+        userRole = 'organization-super-administrator';
+      }
+
+      const realName = data.data?.name || (data.data?.user?.name) || 'Branch Administrator';
+
+      const userSession: UserSession = {
+        id: data.data?.id || 'real-user',
+        name: realName,
+        email: data.data?.email || email.toLowerCase().trim(),
+        role: userRole,
+        avatarUrl:
+          data.data?.avatarUrl ||
+          `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=dc2626&textColor=ffffff`,
+        tenantId: activeTenant?.id,
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
       };
 
       onLoginSuccess(userSession, activeTenant);

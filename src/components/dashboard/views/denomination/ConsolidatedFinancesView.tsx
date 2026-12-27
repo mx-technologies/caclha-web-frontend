@@ -1,7 +1,12 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setTenants, setFinances } from '../../../../lib/features/cms/cmsSlice';
+=======
+import React, { useState } from 'react';
+import { useAppSelector } from '../../../../lib/hooks';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import { Search } from 'lucide-react';
@@ -11,6 +16,7 @@ interface ConsolidatedFinancesViewProps {
 }
 
 export default function ConsolidatedFinancesView({ session }: ConsolidatedFinancesViewProps) {
+<<<<<<< HEAD
   const dispatch = useAppDispatch();
   const { tenants, finances } = useAppSelector((state: RootState) => state.cms);
   const [financeSearch, setFinanceSearch] = useState('');
@@ -31,6 +37,10 @@ export default function ConsolidatedFinancesView({ session }: ConsolidatedFinanc
     };
     fetchData();
   }, [baseUrl, dispatch]);
+=======
+  const { tenants, finances } = useAppSelector((state: RootState) => state.cms);
+  const [financeSearch, setFinanceSearch] = useState('');
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   const filteredFinances = finances.filter(f => {
     const contributor = f.contributorName?.toLowerCase() || '';

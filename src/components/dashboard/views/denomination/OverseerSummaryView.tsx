@@ -1,7 +1,12 @@
+<<<<<<< HEAD
 import React, { useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { setTenants, setFinances } from '../../../../lib/features/cms/cmsSlice';
+=======
+import React from 'react';
+import { useAppSelector } from '../../../../lib/hooks';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import { DollarSign, FileText, TrendingUp, Search } from 'lucide-react';
@@ -11,6 +16,7 @@ interface OverseerSummaryViewProps {
 }
 
 export default function OverseerSummaryView({ session }: OverseerSummaryViewProps) {
+<<<<<<< HEAD
   const dispatch = useAppDispatch();
   const { tenants, finances } = useAppSelector((state: RootState) => state.cms);
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
@@ -30,6 +36,9 @@ export default function OverseerSummaryView({ session }: OverseerSummaryViewProp
     };
     fetchData();
   }, [baseUrl, dispatch]);
+=======
+  const { tenants, finances } = useAppSelector((state: RootState) => state.cms);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   const totalGiving = finances
     .filter(f => f.category !== 'expense')

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
@@ -5,6 +6,13 @@ import {
   setAttendanceSessions,
   setMembers,
   setFinances,
+=======
+import React, { useState } from 'react';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { 
+  logAttendanceSession, 
+  addFinancialRecord 
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, AttendanceSession } from '../../../../types';
@@ -18,9 +26,14 @@ interface AttendanceViewProps {
 
 export default function AttendanceView({ session, tenant }: AttendanceViewProps) {
   const dispatch = useAppDispatch();
+<<<<<<< HEAD
   const { attendanceSessions: allAttendanceSessions, members, finances } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+=======
+  const { attendanceSessions: allAttendanceSessions, members } = useAppSelector((state: RootState) => state.cms);
+  const activeColor = tenant.primaryColor;
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
   const branchMembers = members.filter(m => m.tenantId === tenant.id);
   const branchAttendanceSessions = allAttendanceSessions.filter(a => a.tenantId === tenant.id);
@@ -33,6 +46,7 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
   const [scannedTokensCount, setScannedTokensCount] = useState(0);
 
+<<<<<<< HEAD
   useEffect(() => {
     const fetchAttendanceData = async () => {
       try {
@@ -72,6 +86,8 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
     }
   };
 
+=======
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
   const latestSession = branchAttendanceSessions[0];
   const absentMembers = latestSession
     ? branchMembers.filter(m => latestSession.absentIds.includes(m.id))
@@ -104,6 +120,7 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
               <div className="py-6 text-center space-y-3">
                 <p className="text-xs text-neutral-400">Generate a unique session QR code for projecting in the sanctuary or sharing in cell WhatsApp groups.</p>
                 <button
+<<<<<<< HEAD
                   onClick={async () => {
                     setIsGeneratingQr(true);
                     try {
@@ -115,6 +132,15 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                     } finally {
                       setIsGeneratingQr(false);
                     }
+=======
+                  onClick={() => {
+                    setIsGeneratingQr(true);
+                    setTimeout(() => {
+                      setQrCodeToken(`qr-session-${Date.now()}`);
+                      setScannedTokensCount(0);
+                      setIsGeneratingQr(false);
+                    }, 1000);
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                   }}
                   className="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-white hover:border-neutral-700 text-xs font-bold transition-all inline-flex items-center space-x-2"
                 >
@@ -162,6 +188,7 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
 
                   <div className="flex space-x-2">
                     <button
+<<<<<<< HEAD
                       onClick={async () => {
                         if (scannedTokensCount < branchMembers.length) {
                           setScannedTokensCount(prev => prev + 1);
@@ -181,6 +208,19 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                           } catch (err) {
                             console.error('QR checkin log failed:', err);
                           }
+=======
+                      onClick={() => {
+                        if (scannedTokensCount < branchMembers.length) {
+                          setScannedTokensCount(prev => prev + 1);
+                          const randomMem = branchMembers[scannedTokensCount % branchMembers.length];
+                          dispatch(addFinancialRecord({
+                            tenantId: tenant.id,
+                            contributorName: `${randomMem.firstName} ${randomMem.lastName} (Self)`,
+                            category: 'donation',
+                            amount: 0,
+                            notes: 'QR Code Checkin'
+                          }));
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                         }
                       }}
                       className="flex-1 px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white hover:text-white text-xs font-bold transition-all text-center"
@@ -188,10 +228,24 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                       Simulate Scan
                     </button>
                     <button
+<<<<<<< HEAD
                       onClick={async () => {
                         const presentIds = branchMembers.slice(0, Math.min(scannedTokensCount + 2, branchMembers.length)).map(m => m.id);
                         const absentIds = branchMembers.filter(m => !presentIds.includes(m.id)).map(m => m.id);
                         await submitAttendanceSession(presentIds, absentIds, qrCodeToken);
+=======
+                      onClick={() => {
+                        const presentIds = branchMembers.slice(0, Math.min(scannedTokensCount + 2, branchMembers.length)).map(m => m.id);
+                        const absentIds = branchMembers.filter(m => !presentIds.includes(m.id)).map(m => m.id);
+                        dispatch(logAttendanceSession({
+                          tenantId: tenant.id,
+                          date: attDate,
+                          type: attType,
+                          presentIds,
+                          absentIds,
+                          qrCodeToken
+                        }));
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                         setQrCodeToken('');
                         setScannedTokensCount(0);
                       }}
@@ -283,9 +337,21 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                 Clear All
               </button>
               <button
+<<<<<<< HEAD
                 onClick={async () => {
                   const absentIds = branchMembers.filter(m => !attendancePresentIds.includes(m.id)).map(m => m.id);
                   await submitAttendanceSession(attendancePresentIds, absentIds);
+=======
+                onClick={() => {
+                  const absentIds = branchMembers.filter(m => !attendancePresentIds.includes(m.id)).map(m => m.id);
+                  dispatch(logAttendanceSession({
+                    tenantId: tenant.id,
+                    date: attDate,
+                    type: attType,
+                    presentIds: attendancePresentIds,
+                    absentIds
+                  }));
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
                   setAttendancePresentIds([]);
                 }}
                 className="px-4 py-2 rounded-lg text-white text-xs font-bold transition-colors"

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { UserSession } from '../../../../types';
@@ -14,12 +15,17 @@ interface CurriculumItem {
   contentUrl?: string;
   status: string;
 }
+=======
+import React from 'react';
+import { UserSession } from '../../../../types';
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
 
 interface CurriculumViewProps {
   session: UserSession;
 }
 
 export default function CurriculumView({ session }: CurriculumViewProps) {
+<<<<<<< HEAD
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
   const [items, setItems] = useState<CurriculumItem[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -163,6 +169,13 @@ export default function CurriculumView({ session }: CurriculumViewProps) {
             {item.description && <p className="text-xs text-neutral-400">{item.description}</p>}
           </div>
         ))}
+=======
+  return (
+    <div className="space-y-6">
+      <div className="bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
+        <h3 className="text-sm font-bold text-white mb-2">Training & Curriculum</h3>
+        <p className="text-xs text-neutral-400">Global training materials and pastoral school resources.</p>
+>>>>>>> c45b142da762edb89527e82ce5dc5a75d817c9d3
       </div>
     </div>
   );
