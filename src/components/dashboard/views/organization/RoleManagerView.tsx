@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { 
-  addPlatformUser, 
-  updatePlatformUser, 
-  deletePlatformUser 
+  setPlatformUsers,
+  setAuditLogs,
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, PlatformUser } from '../../../../types';
+import Modal from '../../../common/Modal';
 import { UserPlus, Edit2, Trash2 } from 'lucide-react';
 
 interface RoleManagerViewProps {
@@ -18,6 +19,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
   const dispatch = useAppDispatch();
   const { platformUsers, auditLogs } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
   const branchPlatformUsers = platformUsers.filter(u => u.tenantId === tenant.id);
   const branchAuditLogs = auditLogs.filter(l => l.branchName === tenant.name || l.branchName === 'System Core');
@@ -30,6 +32,27 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
   const [uPermissions, setUPermissions] = useState<string[]>([]);
   const [selectedUserForEdit, setSelectedUserForEdit] = useState<PlatformUser | null>(null);
 
+  const fetchUsersAndLogs = async () => {
+    try {
+      const [usersRes, logsRes] = await Promise.all([
+        axios.get(`${baseUrl}/v1/organization/users`, {
+          params: { tenantId: tenant.id, tenantCode: tenant.code },
+        }),
+        axios.get(`${baseUrl}/v1/denomination/audit-logs`, {
+          params: { limit: 30, branchName: tenant.name },
+        }),
+      ]);
+      if (usersRes.data?.data) dispatch(setPlatformUsers(usersRes.data.data));
+      if (logsRes.data?.data) dispatch(setAuditLogs(logsRes.data.data));
+    } catch (err) {
+      console.error('Failed to fetch platform users/logs:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsersAndLogs();
+  }, [tenant.id, tenant.code, tenant.name]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
@@ -39,7 +62,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
         </div>
         <button
           onClick={() => {
-            setShowUserForm(!showUserForm);
+            setShowUserForm(true);
             setUName('');
             setUEmail('');
             setURole('member');
@@ -54,11 +77,13 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
         </button>
       </div>
 
-      {showUserForm && (
-        <div className="glass-panel p-6 rounded-2xl border border-neutral-900 space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase">
-            {selectedUserForEdit ? 'Edit Platform Permissions' : 'New Platform User Assignment'}
-          </h4>
+      <Modal
+        open={showUserForm}
+        onClose={() => setShowUserForm(false)}
+        title={selectedUserForEdit ? 'Edit Platform Permissions' : 'New Platform User Assignment'}
+        description="Configure role and scoped system privileges for this branch user."
+      >
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">User Name</label>
@@ -106,11 +131,10 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
               {[
                 { id: 'manage_members', label: 'Congregation Registry' },
                 { id: 'manage_departments', label: 'Department Access' },
-                { id: 'manage_attendance', label: 'Log Attendance' },
                 { id: 'manage_cells', label: 'Cell Management' },
                 { id: 'manage_events', label: 'Schedule Events' },
-                { id: 'manage_finances', label: 'Finance Ledgers' },
-                { id: 'publish_sermons', label: 'Sermon Manager' }
+                { id: 'publish_sermons', label: 'Sermon Manager' },
+                { id: 'manage_roles', label: 'Administration & Roles' }
               ].map(p => {
                 const hasPerm = uPermissions.includes(p.id);
                 return (
@@ -149,23 +173,28 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
               Cancel
             </button>
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (!uName || !uEmail) return;
-                if (selectedUserForEdit) {
-                  dispatch(updatePlatformUser({
-                    ...selectedUserForEdit,
-                    role: uRole,
-                    permissions: uPermissions
-                  }));
-                } else {
-                  dispatch(addPlatformUser({
-                    tenantId: tenant.id,
-                    name: uName,
-                    email: uEmail,
-                    role: uRole,
-                    status: 'active',
-                    permissions: uPermissions
-                  }));
+                try {
+                  if (selectedUserForEdit) {
+                    await axios.put(`${baseUrl}/v1/organization/users/${selectedUserForEdit.id}`, {
+                      role: uRole,
+                      permissions: uPermissions,
+                    });
+                  } else {
+                    await axios.post(`${baseUrl}/v1/organization/users`, {
+                      tenantId: tenant.id,
+                      tenantCode: tenant.code,
+                      name: uName,
+                      email: uEmail,
+                      role: uRole,
+                      status: 'active',
+                      permissions: uPermissions,
+                    });
+                  }
+                  await fetchUsersAndLogs();
+                } catch (err) {
+                  console.error('Failed to save platform user:', err);
                 }
                 setShowUserForm(false);
               }}
@@ -176,7 +205,7 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
             </button>
           </div>
         </div>
-      )}
+      </Modal>
 
       <div className="glass-panel rounded-2xl border border-neutral-900 overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
@@ -226,8 +255,13 @@ export default function RoleManagerView({ session, tenant }: RoleManagerViewProp
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => {
-                      dispatch(deletePlatformUser(user.id));
+                    onClick={async () => {
+                      try {
+                        await axios.delete(`${baseUrl}/v1/organization/users/${user.id}`);
+                        await fetchUsersAndLogs();
+                      } catch (err) {
+                        console.error('Failed to delete platform user:', err);
+                      }
                     }}
                     className="p-1 hover:text-red-400 transition-colors"
                   >

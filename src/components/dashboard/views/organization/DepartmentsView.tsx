@@ -11,6 +11,7 @@ import {
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, Department } from '../../../../types';
+import Modal from '../../../common/Modal';
 import { 
   Plus, 
   Eye, 
@@ -318,7 +319,7 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
           </div>
           <button
             onClick={() => {
-              setShowDeptForm(!showDeptForm);
+              setShowDeptForm(true);
               setDName('');
               setDLeaderId('');
               setDDescription('');
@@ -332,10 +333,14 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
         </div>
       </div>
 
-      {/* Create Department Form */}
-      {showDeptForm && (
-        <div className="glass-panel p-6 rounded-2xl border border-neutral-800 space-y-4 shadow-xl">
-          <h4 className="text-xs font-bold text-white uppercase tracking-wider">New Department Setup</h4>
+      {/* Create Department Modal */}
+      <Modal
+        open={showDeptForm}
+        onClose={() => setShowDeptForm(false)}
+        title="New Department Setup"
+        description="Create a ministry department and assign a leader."
+      >
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">Department Name</label>
@@ -389,7 +394,7 @@ export default function DepartmentsView({ session, tenant }: DepartmentsViewProp
             </button>
           </div>
         </div>
-      )}
+      </Modal>
 
       {/* Department Cards Grid */}
       {filteredDepartments.length === 0 ? (

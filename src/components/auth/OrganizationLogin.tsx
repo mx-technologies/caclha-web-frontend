@@ -31,57 +31,76 @@ export default function OrganizationLogin({ onLoginSuccess }: OrganizationLoginP
       return response.data;
     },
     onSuccess: (data) => {
-      // Store JWT token if returned
-      if (data.accessToken) {
-        localStorage.setItem('accessToken', data.accessToken);
+      if (!data?.accessToken || !data?.data?.id) {
+        setError('Invalid authentication response from server.');
+        return;
       }
+
+      const rawRole = String(data.data?.role || 'member');
+      if (
+        rawRole === 'denomination_super_admin' ||
+        rawRole === 'denomination-super-administrator' ||
+        rawRole === 'denomination-administrator'
+      ) {
+        setError('Please use the Denomination HQ Portal for denomination-level accounts.');
+        return;
+      }
+
+      localStorage.setItem('accessToken', data.accessToken);
 
       // Database tenant payload returned from API
       const apiTenant: Tenant | undefined = data.data?.tenant
         ? {
-            id: data.data.tenant.id,
-            name: data.data.tenant.name,
-            denomination: 'Christ Apostolic Church - Lighthouse Assembly',
-            city: data.data.tenant.city || 'Lagos',
-            state: 'Lagos State',
-            primaryColor: data.data.tenant.primaryColor || '#dc2626',
-            memberCount: data.data.tenant.memberCount || 250,
-            establishedYear: 2012,
-            code: data.data.tenant.code,
-            address: data.data.tenant.address || '12 Praise Avenue, Ikeja, Lagos',
-            phone: data.data.tenant.phone || '+234 801 234 5678',
-            email: data.data.tenant.email || 'admin@caclha.org',
-            status: (data.data.tenant.status as any) || 'active',
-          }
+          id: data.data.tenant.id,
+          name: data.data.tenant.name,
+          denomination: 'Christ Apostolic Church - Lighthouse Assembly',
+          city: data.data.tenant.city || 'Lagos',
+          state: 'Lagos State',
+          primaryColor: data.data.tenant.primaryColor || '#dc2626',
+          memberCount: data.data.tenant.memberCount || 0,
+          establishedYear: 2012,
+          code: data.data.tenant.code,
+          address: data.data.tenant.address || '',
+          phone: data.data.tenant.phone || '',
+          email: data.data.tenant.email || '',
+          status: (data.data.tenant.status as any) || 'active',
+        }
         : undefined;
 
       const activeTenant = apiTenant || tenants.find((t) => t.id === data.data?.tenantId) || tenants[0];
-
-      // Format role
-      let userRole: any = data.data?.role;
-      if (userRole === 'organization_admin' || userRole === 'organization-super-administrator') {
-        userRole = 'organization-super-administrator';
-      } else if (userRole === 'organization-administrator') {
-        userRole = 'organization-administrator';
-      } else if (userRole === 'denomination-super-administrator') {
-        userRole = 'denomination-super-administrator';
-      } else if (userRole === 'denomination-administrator') {
-        userRole = 'denomination-administrator';
-      } else {
-        userRole = 'organization-super-administrator';
+      if (!activeTenant) {
+        setError('No active organization branch is assigned to this account.');
+        return;
       }
 
-      const realName = data.data?.name || (data.data?.user?.name) || 'Branch Administrator';
+      let userRole: UserSession['role'] = 'member';
+      if (rawRole === 'organization_admin' || rawRole === 'organization-super-administrator') {
+        userRole = 'organization-super-administrator';
+      } else if (rawRole === 'organization-administrator' || rawRole === 'pastor') {
+        userRole = rawRole === 'pastor' ? 'pastor' : 'organization-administrator';
+      } else if (
+        rawRole === 'department_head' ||
+        rawRole === 'finance_officer' ||
+        rawRole === 'attendance_officer' ||
+        rawRole === 'follow_up_officer' ||
+        rawRole === 'member'
+      ) {
+        userRole = rawRole;
+      }
+
+      const realName = data.data?.name || data.data?.user?.name || 'Branch User';
 
       const userSession: UserSession = {
-        id: data.data?.id || 'real-user',
+        id: data.data.id,
         name: realName,
         email: data.data?.email || email.toLowerCase().trim(),
         role: userRole,
+        platformRole: data.data?.platformRole || undefined,
+        permissions: Array.isArray(data.data?.permissions) ? data.data.permissions : [],
         avatarUrl:
           data.data?.avatarUrl ||
           `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=dc2626&textColor=ffffff`,
-        tenantId: activeTenant?.id,
+        tenantId: activeTenant.id,
       };
 
       onLoginSuccess(userSession, activeTenant);

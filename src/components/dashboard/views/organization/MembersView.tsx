@@ -8,9 +8,11 @@ import {
   suspendMember,
   deleteMember,
   setMembers,
+  setCellGroups,
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
-import { Tenant, UserSession, MemberRecord } from '../../../../types';
+import { Tenant, UserSession, MemberRecord, CellGroup } from '../../../../types';
+import Modal from '../../../common/Modal';
 import PhoneInput from '../../../common/PhoneInput';
 import PhoneDisplay from '../../../common/PhoneDisplay';
 import {
@@ -48,7 +50,7 @@ interface MembersViewProps {
 
 export default function MembersView({ session, tenant }: MembersViewProps) {
   const dispatch = useAppDispatch();
-  const { members } = useAppSelector((state: RootState) => state.cms);
+  const { members, cellGroups } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor || '#dc2626';
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
@@ -84,6 +86,27 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
       dispatch(setMembers(backendMembers));
     }
   }, [backendMembers, dispatch]);
+
+  const { data: backendCells } = useQuery<CellGroup[]>({
+    queryKey: ['organization-cells', tenant.id],
+    queryFn: async () => {
+      const res = await axios.get(`${baseUrl}/v1/organization/cells`, {
+        params: { tenantId: tenant.id, tenantCode: tenant.code },
+      });
+      return res.data?.data || [];
+    },
+    staleTime: 60000,
+  });
+
+  useEffect(() => {
+    if (backendCells && backendCells.length > 0) {
+      dispatch(setCellGroups(backendCells));
+    }
+  }, [backendCells, dispatch]);
+
+  const branchCells = (backendCells && backendCells.length > 0 ? backendCells : cellGroups).filter(
+    (c) => c.tenantId === tenant.id || !c.tenantId,
+  );
 
   const displayMembersList = backendMembers && backendMembers.length > 0 ? backendMembers : members;
   const branchMembers = displayMembersList.filter((m) => m.tenantId === tenant.id || !m.tenantId);
@@ -449,26 +472,18 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
         </div>
       </div>
 
-      {/* Add / Edit Member Form Modal / Block */}
-      {showMemberForm && (
-        <div
-          className="glass-panel p-6 rounded-2xl border transition-all"
-          style={{ borderColor: `${activeColor}40` }}
-        >
-          <h4 className="text-xs font-bold text-white mb-4 uppercase tracking-wider flex items-center">
-            {selectedMemberForEdit ? (
-              <>
-                <Edit2 className="w-4 h-4 mr-1.5" style={{ color: activeColor }} />
-                Update Member Profile: {selectedMemberForEdit.firstName} {selectedMemberForEdit.lastName}
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4 mr-1.5" style={{ color: activeColor }} />
-                Register New Assembly Member
-              </>
-            )}
-          </h4>
-
+      {/* Add / Edit Member Modal */}
+      <Modal
+        open={showMemberForm}
+        onClose={resetMemberForm}
+        maxWidth="max-w-3xl"
+        title={
+          selectedMemberForEdit
+            ? `Update Member Profile: ${selectedMemberForEdit.firstName} ${selectedMemberForEdit.lastName}`
+            : 'Register New Assembly Member'
+        }
+        description="Complete member details, ministry assignment, and contact info."
+      >
           <form onSubmit={handleSaveMember} className="space-y-6">
             {/* 1. Basic Profile Information */}
             <div className="space-y-4">
@@ -584,13 +599,21 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
 
                 <div className="space-y-1">
                   <label className="text-[9px] font-bold text-neutral-500">CELL / SMALL GROUP</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Youth Fire, Men of Honor"
+                  <select
                     value={mGroup}
                     onChange={(e) => setMGroup(e.target.value)}
                     className="w-full bg-neutral-950 border border-neutral-900 text-neutral-200 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-neutral-800"
-                  />
+                  >
+                    <option value="">Select Cell Group...</option>
+                    {branchCells.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                    {mGroup && !branchCells.some((c) => c.name === mGroup) && (
+                      <option value={mGroup}>{mGroup}</option>
+                    )}
+                  </select>
                 </div>
               </div>
             </div>
@@ -766,8 +789,7 @@ export default function MembersView({ session, tenant }: MembersViewProps) {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </Modal>
 
       {/* Members Directory Table Panel */}
       <div className="glass-panel rounded-2xl border border-neutral-900/60 overflow-hidden">

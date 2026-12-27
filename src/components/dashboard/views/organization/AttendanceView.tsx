@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { 
-  logAttendanceSession, 
-  addFinancialRecord 
+  setAttendanceSessions,
+  setMembers,
+  setFinances,
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, AttendanceSession } from '../../../../types';
@@ -16,8 +18,9 @@ interface AttendanceViewProps {
 
 export default function AttendanceView({ session, tenant }: AttendanceViewProps) {
   const dispatch = useAppDispatch();
-  const { attendanceSessions: allAttendanceSessions, members } = useAppSelector((state: RootState) => state.cms);
+  const { attendanceSessions: allAttendanceSessions, members, finances } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
   const branchMembers = members.filter(m => m.tenantId === tenant.id);
   const branchAttendanceSessions = allAttendanceSessions.filter(a => a.tenantId === tenant.id);
@@ -29,6 +32,45 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
   const [qrCodeToken, setQrCodeToken] = useState('');
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
   const [scannedTokensCount, setScannedTokensCount] = useState(0);
+
+  useEffect(() => {
+    const fetchAttendanceData = async () => {
+      try {
+        const [attRes, memRes] = await Promise.all([
+          axios.get(`${baseUrl}/v1/organization/attendance`, {
+            params: { tenantId: tenant.id, tenantCode: tenant.code },
+          }),
+          axios.get(`${baseUrl}/v1/organization/members`, {
+            params: { tenantId: tenant.id, tenantCode: tenant.code },
+          }),
+        ]);
+        if (attRes.data?.data) dispatch(setAttendanceSessions(attRes.data.data));
+        if (memRes.data?.data) dispatch(setMembers(memRes.data.data));
+      } catch (err) {
+        console.error('Failed to fetch attendance data:', err);
+      }
+    };
+    fetchAttendanceData();
+  }, [tenant.id, tenant.code, baseUrl, dispatch]);
+
+  const submitAttendanceSession = async (presentIds: string[], absentIds: string[], token?: string) => {
+    try {
+      const res = await axios.post(`${baseUrl}/v1/organization/attendance`, {
+        tenantId: tenant.id,
+        tenantCode: tenant.code,
+        date: attDate,
+        type: attType,
+        presentIds,
+        absentIds,
+        qrCodeToken: token,
+      });
+      if (res.data?.data) {
+        dispatch(setAttendanceSessions([res.data.data, ...allAttendanceSessions]));
+      }
+    } catch (err) {
+      console.error('Failed to log attendance session:', err);
+    }
+  };
 
   const latestSession = branchAttendanceSessions[0];
   const absentMembers = latestSession
@@ -62,13 +104,17 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
               <div className="py-6 text-center space-y-3">
                 <p className="text-xs text-neutral-400">Generate a unique session QR code for projecting in the sanctuary or sharing in cell WhatsApp groups.</p>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     setIsGeneratingQr(true);
-                    setTimeout(() => {
-                      setQrCodeToken(`qr-session-${Date.now()}`);
+                    try {
+                      const res = await axios.post(`${baseUrl}/v1/organization/attendance/qr-token`);
+                      setQrCodeToken(res.data?.data?.qrCodeToken || `qr-session-${Date.now()}`);
                       setScannedTokensCount(0);
+                    } catch {
+                      setQrCodeToken(`qr-session-${Date.now()}`);
+                    } finally {
                       setIsGeneratingQr(false);
-                    }, 1000);
+                    }
                   }}
                   className="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-white hover:border-neutral-700 text-xs font-bold transition-all inline-flex items-center space-x-2"
                 >
@@ -116,17 +162,25 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
 
                   <div className="flex space-x-2">
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         if (scannedTokensCount < branchMembers.length) {
                           setScannedTokensCount(prev => prev + 1);
                           const randomMem = branchMembers[scannedTokensCount % branchMembers.length];
-                          dispatch(addFinancialRecord({
-                            tenantId: tenant.id,
-                            contributorName: `${randomMem.firstName} ${randomMem.lastName} (Self)`,
-                            category: 'donation',
-                            amount: 0,
-                            notes: 'QR Code Checkin'
-                          }));
+                          try {
+                            const res = await axios.post(`${baseUrl}/v1/organization/finances`, {
+                              tenantId: tenant.id,
+                              tenantCode: tenant.code,
+                              contributorName: `${randomMem.firstName} ${randomMem.lastName} (Self)`,
+                              category: 'donation',
+                              amount: 0,
+                              notes: 'QR Code Checkin',
+                            });
+                            if (res.data?.data) {
+                              dispatch(setFinances([res.data.data, ...finances]));
+                            }
+                          } catch (err) {
+                            console.error('QR checkin log failed:', err);
+                          }
                         }
                       }}
                       className="flex-1 px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white hover:text-white text-xs font-bold transition-all text-center"
@@ -134,17 +188,10 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                       Simulate Scan
                     </button>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         const presentIds = branchMembers.slice(0, Math.min(scannedTokensCount + 2, branchMembers.length)).map(m => m.id);
                         const absentIds = branchMembers.filter(m => !presentIds.includes(m.id)).map(m => m.id);
-                        dispatch(logAttendanceSession({
-                          tenantId: tenant.id,
-                          date: attDate,
-                          type: attType,
-                          presentIds,
-                          absentIds,
-                          qrCodeToken
-                        }));
+                        await submitAttendanceSession(presentIds, absentIds, qrCodeToken);
                         setQrCodeToken('');
                         setScannedTokensCount(0);
                       }}
@@ -236,15 +283,9 @@ export default function AttendanceView({ session, tenant }: AttendanceViewProps)
                 Clear All
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   const absentIds = branchMembers.filter(m => !attendancePresentIds.includes(m.id)).map(m => m.id);
-                  dispatch(logAttendanceSession({
-                    tenantId: tenant.id,
-                    date: attDate,
-                    type: attType,
-                    presentIds: attendancePresentIds,
-                    absentIds
-                  }));
+                  await submitAttendanceSession(attendancePresentIds, absentIds);
                   setAttendancePresentIds([]);
                 }}
                 className="px-4 py-2 rounded-lg text-white text-xs font-bold transition-colors"

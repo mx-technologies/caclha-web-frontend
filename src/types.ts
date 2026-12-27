@@ -2,7 +2,13 @@ export type UserRole =
   | 'organization-super-administrator' 
   | 'organization-administrator' 
   | 'denomination-super-administrator' 
-  | 'denomination-administrator';
+  | 'denomination-administrator'
+  | 'pastor'
+  | 'department_head'
+  | 'finance_officer'
+  | 'attendance_officer'
+  | 'follow_up_officer'
+  | 'member';
 
 export interface Tenant {
   id: string;
@@ -29,6 +35,8 @@ export interface UserSession {
   name: string;
   email: string;
   role: UserRole;
+  platformRole?: string;
+  permissions?: string[];
   avatarUrl?: string;
   tenantId?: string; // Null if global denomination level
   phone?: string;
@@ -81,6 +89,7 @@ export interface SermonRecord {
   date: string;
   series?: string;
   duration: string;
+  link?: string;
   views: number;
   status: 'published' | 'draft';
 }

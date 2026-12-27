@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { useAppSelector } from '../../../../lib/hooks';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { setTenants, setMembers } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import PhoneDisplay from '../../../common/PhoneDisplay';
@@ -10,8 +12,26 @@ interface GlobalMembersViewProps {
 }
 
 export default function GlobalMembersView({ session }: GlobalMembersViewProps) {
+  const dispatch = useAppDispatch();
   const { tenants, members } = useAppSelector((state: RootState) => state.cms);
   const [memberSearch, setMemberSearch] = useState('');
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [branchesRes, membersRes] = await Promise.all([
+          axios.get(`${baseUrl}/v1/denomination/branches`),
+          axios.get(`${baseUrl}/v1/denomination/members`),
+        ]);
+        if (branchesRes.data?.data) dispatch(setTenants(branchesRes.data.data));
+        if (membersRes.data?.data) dispatch(setMembers(membersRes.data.data));
+      } catch (err) {
+        console.error('Failed to fetch global members:', err);
+      }
+    };
+    fetchData();
+  }, [baseUrl, dispatch]);
 
   const filteredMembers = members.filter(m => {
     const fullName = `${m.firstName} ${m.lastName}`.toLowerCase();

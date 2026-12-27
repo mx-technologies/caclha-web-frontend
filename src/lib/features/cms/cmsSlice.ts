@@ -92,11 +92,29 @@ export const cmsSlice = createSlice({
     setMembers: (state, action: PayloadAction<MemberRecord[]>) => {
       state.members = action.payload;
     },
+    setFinances: (state, action: PayloadAction<FinancialRecord[]>) => {
+      state.finances = action.payload;
+    },
+    setSermons: (state, action: PayloadAction<SermonRecord[]>) => {
+      state.sermons = action.payload;
+    },
+    setAuditLogs: (state, action: PayloadAction<GlobalAuditLog[]>) => {
+      state.auditLogs = action.payload;
+    },
+    setPlatformUsers: (state, action: PayloadAction<PlatformUser[]>) => {
+      state.platformUsers = action.payload;
+    },
     setDepartments: (state, action: PayloadAction<Department[]>) => {
       state.departments = action.payload;
     },
     setCellGroups: (state, action: PayloadAction<CellGroup[]>) => {
       state.cellGroups = action.payload;
+    },
+    setAttendanceSessions: (state, action: PayloadAction<AttendanceSession[]>) => {
+      state.attendanceSessions = action.payload;
+    },
+    setEvents: (state, action: PayloadAction<EventProgram[]>) => {
+      state.events = action.payload;
     },
     logout: (state) => {
       if (state.session) {
@@ -614,8 +632,14 @@ export const {
   updateSession, 
   setTenants,
   setMembers,
+  setFinances,
+  setSermons,
+  setAuditLogs,
+  setPlatformUsers,
   setDepartments,
   setCellGroups,
+  setAttendanceSessions,
+  setEvents,
   addTenant, 
   addMember, 
   editMember,

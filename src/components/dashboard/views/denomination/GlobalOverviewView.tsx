@@ -1,5 +1,7 @@
-import React from 'react';
-import { useAppSelector } from '../../../../lib/hooks';
+import React, { useEffect } from 'react';
+import axios from 'axios';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { setTenants } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import { Layers, Users, TrendingUp, CheckCircle2, MapPin, ShieldAlert } from 'lucide-react';
@@ -10,7 +12,23 @@ interface GlobalOverviewViewProps {
 }
 
 export default function GlobalOverviewView({ session, onOpenCreateBranch }: GlobalOverviewViewProps) {
+  const dispatch = useAppDispatch();
   const { tenants } = useAppSelector((state: RootState) => state.cms);
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+
+  useEffect(() => {
+    const fetchOverview = async () => {
+      try {
+        const res = await axios.get(`${baseUrl}/v1/denomination/overview`);
+        if (res.data?.data?.branches) {
+          dispatch(setTenants(res.data.data.branches));
+        }
+      } catch (err) {
+        console.error('Failed to fetch denomination overview:', err);
+      }
+    };
+    fetchOverview();
+  }, [baseUrl, dispatch]);
 
   const totalBranches = tenants.length;
   const totalConsolidatedMembers = tenants.reduce((sum, t) => sum + t.memberCount, 0);

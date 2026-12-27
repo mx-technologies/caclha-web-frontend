@@ -1,5 +1,7 @@
-import React from 'react';
-import { useAppSelector } from '../../../../lib/hooks';
+import React, { useEffect } from 'react';
+import axios from 'axios';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { setAuditLogs } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 
@@ -8,7 +10,23 @@ interface AuditLogsViewProps {
 }
 
 export default function AuditLogsView({ session }: AuditLogsViewProps) {
+  const dispatch = useAppDispatch();
   const { auditLogs } = useAppSelector((state: RootState) => state.cms);
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+
+  useEffect(() => {
+    const fetchLogs = async () => {
+      try {
+        const res = await axios.get(`${baseUrl}/v1/denomination/audit-logs`, { params: { limit: 100 } });
+        if (res.data?.data) {
+          dispatch(setAuditLogs(res.data.data));
+        }
+      } catch (err) {
+        console.error('Failed to fetch audit logs:', err);
+      }
+    };
+    fetchLogs();
+  }, [baseUrl, dispatch]);
 
   return (
     <div className="space-y-6">

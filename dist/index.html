@@ -1,15 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full antialiased dark" style="color-scheme: dark;">
+<html lang="en" class="h-full antialiased">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CACLHA CMS Portal</title>
     <meta name="description" content="Christ Apostolic Church Lighthouse Assembly - CMS Portal" />
-    <script type="module" crossorigin src="/assets/index-BeTAQDBd.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DGM4_ZjV.css">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('caclha_theme') || 'dark';
+          document.documentElement.classList.add(t);
+          document.documentElement.style.colorScheme = t;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-BssfbgDE.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DlTI8KZx.css">
   </head>
-  <body class="min-h-full bg-neutral-950 text-neutral-100 flex flex-col">
+  <body class="min-h-full bg-background text-foreground flex flex-col">
     <div id="root" class="min-h-full flex flex-col flex-1"></div>
   </body>
 </html>

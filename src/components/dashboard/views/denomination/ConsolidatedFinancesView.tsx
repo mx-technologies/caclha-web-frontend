@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { useAppSelector } from '../../../../lib/hooks';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
+import { setTenants, setFinances } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { UserSession } from '../../../../types';
 import { Search } from 'lucide-react';
@@ -9,8 +11,26 @@ interface ConsolidatedFinancesViewProps {
 }
 
 export default function ConsolidatedFinancesView({ session }: ConsolidatedFinancesViewProps) {
+  const dispatch = useAppDispatch();
   const { tenants, finances } = useAppSelector((state: RootState) => state.cms);
   const [financeSearch, setFinanceSearch] = useState('');
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [branchesRes, financesRes] = await Promise.all([
+          axios.get(`${baseUrl}/v1/denomination/branches`),
+          axios.get(`${baseUrl}/v1/denomination/finances`),
+        ]);
+        if (branchesRes.data?.data) dispatch(setTenants(branchesRes.data.data));
+        if (financesRes.data?.data) dispatch(setFinances(financesRes.data.data));
+      } catch (err) {
+        console.error('Failed to fetch consolidated finances:', err);
+      }
+    };
+    fetchData();
+  }, [baseUrl, dispatch]);
 
   const filteredFinances = finances.filter(f => {
     const contributor = f.contributorName?.toLowerCase() || '';

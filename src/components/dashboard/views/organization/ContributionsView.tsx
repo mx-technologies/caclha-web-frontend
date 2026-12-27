@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
-import { addFinancialRecord } from '../../../../lib/features/cms/cmsSlice';
+import { setFinances } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession } from '../../../../types';
+import Modal from '../../../common/Modal';
 import { Plus, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 
 interface ContributionsViewProps {
@@ -14,6 +16,7 @@ export default function ContributionsView({ session, tenant }: ContributionsView
   const dispatch = useAppDispatch();
   const { finances } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
   const branchFinances = finances.filter(f => f.tenantId === tenant.id);
 
@@ -24,17 +27,41 @@ export default function ContributionsView({ session, tenant }: ContributionsView
   const [fAmount, setFAmount] = useState('');
   const [fNotes, setFNotes] = useState('');
 
-  const handleAddFinance = (e: React.FormEvent) => {
+  useEffect(() => {
+    const fetchFinances = async () => {
+      try {
+        const res = await axios.get(`${baseUrl}/v1/organization/finances`, {
+          params: { tenantId: tenant.id, tenantCode: tenant.code },
+        });
+        if (res.data?.data) {
+          dispatch(setFinances(res.data.data));
+        }
+      } catch (err) {
+        console.error('Failed to fetch finances:', err);
+      }
+    };
+    fetchFinances();
+  }, [tenant.id, tenant.code, baseUrl, dispatch]);
+
+  const handleAddFinance = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fAmount || isNaN(parseFloat(fAmount))) return;
 
-    dispatch(addFinancialRecord({
-      tenantId: tenant.id,
-      contributorName: fCategory === 'expense' ? fName : (fName || 'Anonymous'),
-      category: fCategory,
-      amount: parseFloat(fAmount),
-      notes: fNotes || undefined
-    }));
+    try {
+      const res = await axios.post(`${baseUrl}/v1/organization/finances`, {
+        tenantId: tenant.id,
+        tenantCode: tenant.code,
+        contributorName: fCategory === 'expense' ? fName : (fName || 'Anonymous'),
+        category: fCategory,
+        amount: parseFloat(fAmount),
+        notes: fNotes || undefined,
+      });
+      if (res.data?.data) {
+        dispatch(setFinances([res.data.data, ...finances]));
+      }
+    } catch (err) {
+      console.error('Failed to add financial record:', err);
+    }
 
     setFName('');
     setFAmount('');
@@ -108,7 +135,7 @@ export default function ContributionsView({ session, tenant }: ContributionsView
             <p className="text-[10px] text-neutral-500">Chronological transaction record for this branch.</p>
           </div>
           <button
-            onClick={() => setShowFinanceForm(!showFinanceForm)}
+            onClick={() => setShowFinanceForm(true)}
             className="flex items-center space-x-1.5 px-3 py-2 text-[10px] font-bold text-white rounded-xl shadow-lg transition-colors"
             style={{ backgroundColor: activeColor }}
           >
@@ -117,13 +144,13 @@ export default function ContributionsView({ session, tenant }: ContributionsView
           </button>
         </div>
 
-        {/* Add finance form */}
-        {showFinanceForm && (
-          <div className="glass-panel p-6 rounded-2xl border transition-all" style={{ borderColor: `${activeColor}30` }}>
-            <h4 className="text-xs font-bold text-white mb-4 uppercase tracking-wider flex items-center">
-              <Plus className="w-4 h-4 mr-1.5" style={{ color: activeColor }} />
-              Log Financial record
-            </h4>
+        {/* Add finance modal */}
+        <Modal
+          open={showFinanceForm}
+          onClose={() => setShowFinanceForm(false)}
+          title="Log Financial Record"
+          description="Record a tithe, offering, special donation, or operating expense."
+        >
             <form onSubmit={handleAddFinance} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-neutral-400">TRANSACTION TYPE / CATEGORY</label>
@@ -192,8 +219,7 @@ export default function ContributionsView({ session, tenant }: ContributionsView
                 </button>
               </div>
             </form>
-          </div>
-        )}
+        </Modal>
 
         {/* Ledger Listing table */}
         <div className="glass-panel rounded-2xl border border-neutral-900 overflow-hidden">

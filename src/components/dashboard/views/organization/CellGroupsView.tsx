@@ -11,6 +11,7 @@ import {
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, CellGroup } from '../../../../types';
+import Modal from '../../../common/Modal';
 import {
   Plus,
   Eye,
@@ -268,7 +269,7 @@ export default function CellGroupsView({ session, tenant }: CellGroupsViewProps)
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => { setShowCellForm(!showCellForm); resetForm(); }}
+            onClick={() => { setShowCellForm(true); resetForm(); }}
             className="flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-bold text-white shadow-lg transition-all"
             style={{ backgroundColor: activeColor }}
           >
@@ -290,10 +291,14 @@ export default function CellGroupsView({ session, tenant }: CellGroupsViewProps)
         />
       </div>
 
-      {/* New Cell Form */}
-      {showCellForm && (
-        <div className="glass-panel p-6 rounded-2xl border border-neutral-900 space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase">New House Fellowship Setup</h4>
+      {/* New Cell Modal */}
+      <Modal
+        open={showCellForm}
+        onClose={() => { setShowCellForm(false); resetForm(); }}
+        title="New House Fellowship Setup"
+        description="Register a new home cell fellowship centre and assign a leader."
+      >
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">Centre Name *</label>
@@ -357,7 +362,7 @@ export default function CellGroupsView({ session, tenant }: CellGroupsViewProps)
             </button>
           </div>
         </div>
-      )}
+      </Modal>
 
       {/* Loading State */}
       {isCellsLoading && (

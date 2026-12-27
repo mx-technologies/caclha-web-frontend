@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { MOCK_USERS } from '../../utils/mockData';
 import { Tenant, UserSession } from '../../types';
 import { Shield, Eye, EyeOff, ArrowLeft, Mail, Lock, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -27,26 +26,32 @@ export default function DenominationLogin({ onLoginSuccess }: DenominationLoginP
       return response.data;
     },
     onSuccess: (data) => {
-      if (data.accessToken) {
-        localStorage.setItem('accessToken', data.accessToken);
+      if (!data?.accessToken || !data?.data?.id) {
+        setError('Invalid authentication response from server.');
+        return;
       }
 
-      let userRole: any = data.data?.role;
-      if (userRole === 'denomination_super_admin' || userRole === 'denomination-super-administrator') {
+      const rawRole = String(data.data?.role || '');
+      let userRole: UserSession['role'];
+      if (rawRole === 'denomination_super_admin' || rawRole === 'denomination-super-administrator') {
         userRole = 'denomination-super-administrator';
-      } else if (userRole === 'denomination-administrator') {
+      } else if (rawRole === 'denomination_admin' || rawRole === 'denomination-administrator') {
         userRole = 'denomination-administrator';
       } else {
-        userRole = 'denomination-super-administrator';
+        setError('Access denied: This account does not have denomination-level privileges.');
+        return;
       }
+
+      localStorage.setItem('accessToken', data.accessToken);
 
       const realName = data.data?.name || 'Denomination Executive';
 
       const userSession: UserSession = {
-        id: data.data?.id || 'real-admin',
+        id: data.data.id,
         name: realName,
         email: data.data?.email || email.toLowerCase().trim(),
         role: userRole,
+        permissions: Array.isArray(data.data?.permissions) ? data.data.permissions : ['*'],
         avatarUrl:
           data.data?.avatarUrl ||
           `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=dc2626&textColor=ffffff`,
@@ -55,12 +60,6 @@ export default function DenominationLogin({ onLoginSuccess }: DenominationLoginP
       onLoginSuccess(userSession, undefined);
     },
     onError: (err: any) => {
-      // Check mock users fallback
-      const matchedUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
-      if (matchedUser && !matchedUser.tenantId) {
-        onLoginSuccess(matchedUser, undefined);
-        return;
-      }
       setError(err.response?.data?.message || 'Invalid credentials. Please try again.');
     },
   });
@@ -93,10 +92,10 @@ export default function DenominationLogin({ onLoginSuccess }: DenominationLoginP
           {/* Centered Large CACLHA Logo */}
           <div className="relative group pt-2">
             <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-rose-700 rounded-full blur-md opacity-75 transition duration-500"></div>
-            <img 
-              src="/images/caclha_logo.png" 
-              alt="CACLHA Logo" 
-              className="relative w-28 h-28 rounded-full object-cover shadow-2xl shadow-red-600/50 border-2 border-red-400/60" 
+            <img
+              src="/images/caclha_logo.png"
+              alt="CACLHA Logo"
+              className="relative w-28 h-28 rounded-full object-cover shadow-2xl shadow-red-600/50 border-2 border-red-400/60"
             />
           </div>
 

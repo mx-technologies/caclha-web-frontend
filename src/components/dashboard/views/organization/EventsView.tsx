@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
 import { 
-  addEvent, 
-  registerForEvent, 
-  assignVolunteer, 
-  logEventAttendance 
+  setEvents,
+  setMembers,
 } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession, EventProgram } from '../../../../types';
+import Modal from '../../../common/Modal';
 import { Plus, Eye, ClipboardCheck, X, Check } from 'lucide-react';
 
 interface EventsViewProps {
@@ -19,6 +19,7 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
   const dispatch = useAppDispatch();
   const { events: allEvents, members } = useAppSelector((state: RootState) => state.cms);
   const activeColor = tenant.primaryColor;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
   const branchMembers = members.filter(m => m.tenantId === tenant.id);
   const branchEvents = allEvents.filter(e => e.tenantId === tenant.id);
@@ -34,6 +35,26 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
   const [showEventAttendanceForm, setShowEventAttendanceForm] = useState(false);
   const [eventAttendanceStates, setEventAttendanceStates] = useState<{ [memberId: string]: boolean }>({});
 
+  useEffect(() => {
+    const fetchEventsData = async () => {
+      try {
+        const [evtRes, memRes] = await Promise.all([
+          axios.get(`${baseUrl}/v1/organization/events`, {
+            params: { tenantId: tenant.id, tenantCode: tenant.code },
+          }),
+          axios.get(`${baseUrl}/v1/organization/members`, {
+            params: { tenantId: tenant.id, tenantCode: tenant.code },
+          }),
+        ]);
+        if (evtRes.data?.data) dispatch(setEvents(evtRes.data.data));
+        if (memRes.data?.data) dispatch(setMembers(memRes.data.data));
+      } catch (err) {
+        console.error('Failed to fetch events data:', err);
+      }
+    };
+    fetchEventsData();
+  }, [tenant.id, tenant.code, baseUrl, dispatch]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-neutral-900/40 p-6 rounded-2xl border border-neutral-900/60">
@@ -43,7 +64,7 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
         </div>
         <button
           onClick={() => {
-            setShowEventForm(!showEventForm);
+            setShowEventForm(true);
             setETitle('');
             setEType('Conferences');
             setEDate(new Date().toISOString().substring(0, 10));
@@ -57,9 +78,13 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
         </button>
       </div>
 
-      {showEventForm && (
-        <div className="glass-panel p-6 rounded-2xl border border-neutral-900 space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase">New Program Registration</h4>
+      <Modal
+        open={showEventForm}
+        onClose={() => setShowEventForm(false)}
+        title="New Program Registration"
+        description="Schedule a conference, retreat, training, crusade, or special service."
+      >
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-neutral-500 uppercase">Program / Event Title</label>
@@ -115,15 +140,23 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
               Cancel
             </button>
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (!eTitle) return;
-                dispatch(addEvent({
-                  tenantId: tenant.id,
-                  title: eTitle,
-                  type: eType,
-                  date: eDate,
-                  location: eLocation
-                }));
+                try {
+                  const res = await axios.post(`${baseUrl}/v1/organization/events`, {
+                    tenantId: tenant.id,
+                    tenantCode: tenant.code,
+                    title: eTitle,
+                    type: eType,
+                    date: eDate,
+                    location: eLocation || 'Main Sanctuary',
+                  });
+                  if (res.data?.data) {
+                    dispatch(setEvents([res.data.data, ...allEvents]));
+                  }
+                } catch (err) {
+                  console.error('Failed to create event:', err);
+                }
                 setShowEventForm(false);
               }}
               className="px-4 py-2 rounded-lg text-white text-xs font-bold transition-colors"
@@ -133,7 +166,7 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
             </button>
           </div>
         </div>
-      )}
+      </Modal>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {branchEvents.map(evt => (
@@ -225,14 +258,20 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
                     }
                   </select>
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       const selectEl = document.getElementById('event-rsvp-select') as HTMLSelectElement;
                       if (selectEl && selectEl.value) {
-                        dispatch(registerForEvent({ eventId: selectedEventForView.id, memberId: selectEl.value }));
-                        setSelectedEventForView({
-                          ...selectedEventForView,
-                          registrantIds: [...selectedEventForView.registrantIds, selectEl.value]
-                        });
+                        const memberId = selectEl.value;
+                        try {
+                          const res = await axios.post(`${baseUrl}/v1/organization/events/${selectedEventForView.id}/register`, { memberId });
+                          if (res.data?.data) {
+                            const updated = res.data.data;
+                            dispatch(setEvents(allEvents.map(e => e.id === updated.id ? updated : e)));
+                            setSelectedEventForView(updated);
+                          }
+                        } catch (err) {
+                          console.error('RSVP failed:', err);
+                        }
                         selectEl.value = '';
                       }
                     }}
@@ -283,18 +322,22 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
                   />
                 </div>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     const selectEl = document.getElementById('event-volunteer-select') as HTMLSelectElement;
                     const roleEl = document.getElementById('event-role-input') as HTMLInputElement;
                     if (selectEl && selectEl.value && roleEl && roleEl.value) {
-                      dispatch(assignVolunteer({ eventId: selectedEventForView.id, memberId: selectEl.value, role: roleEl.value }));
-                      setSelectedEventForView({
-                        ...selectedEventForView,
-                        volunteerAssignments: {
-                          ...selectedEventForView.volunteerAssignments,
-                          [selectEl.value]: roleEl.value
+                      const memberId = selectEl.value;
+                      const role = roleEl.value;
+                      try {
+                        const res = await axios.post(`${baseUrl}/v1/organization/events/${selectedEventForView.id}/volunteers`, { memberId, role });
+                        if (res.data?.data) {
+                          const updated = res.data.data;
+                          dispatch(setEvents(allEvents.map(e => e.id === updated.id ? updated : e)));
+                          setSelectedEventForView(updated);
                         }
-                      });
+                      } catch (err) {
+                        console.error('Volunteer assignment failed:', err);
+                      }
                       selectEl.value = '';
                       roleEl.value = '';
                     }
@@ -406,14 +449,21 @@ export default function EventsView({ session, tenant }: EventsViewProps) {
                 Cancel
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   const presentIds = Object.entries(eventAttendanceStates)
                     .filter(([_, present]) => present)
                     .map(([id]) => id);
-                  dispatch(logEventAttendance({
-                    eventId: selectedEventForView.id,
-                    memberIds: presentIds
-                  }));
+                  try {
+                    const res = await axios.post(`${baseUrl}/v1/organization/events/${selectedEventForView.id}/attendance`, {
+                      memberIds: presentIds,
+                    });
+                    if (res.data?.data) {
+                      const updated = res.data.data;
+                      dispatch(setEvents(allEvents.map(e => e.id === updated.id ? updated : e)));
+                    }
+                  } catch (err) {
+                    console.error('Event attendance log failed:', err);
+                  }
                   setSelectedEventForView(null);
                   setShowEventAttendanceForm(false);
                 }}

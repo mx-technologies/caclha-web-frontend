@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAppSelector, useAppDispatch } from '../../../../lib/hooks';
-import { addTenant, editTenant, toggleTenantStatus } from '../../../../lib/features/cms/cmsSlice';
+import { setTenants, setMembers, setFinances } from '../../../../lib/features/cms/cmsSlice';
 import { RootState } from '../../../../lib/store';
 import { Tenant, UserSession } from '../../../../types';
+import Modal from '../../../common/Modal';
 import PhoneInput from '../../../common/PhoneInput';
 import PhoneDisplay from '../../../common/PhoneDisplay';
 import { 
@@ -16,12 +18,37 @@ interface BranchesViewProps {
 export default function BranchesView({ session }: BranchesViewProps) {
   const dispatch = useAppDispatch();
   const { tenants, members, finances } = useAppSelector((state: RootState) => state.cms);
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4002';
 
   // Search filter for branches
   const [branchSearch, setBranchSearch] = useState('');
 
   // Selected Branch for statistics view
   const [selectedTenantId, setSelectedTenantId] = useState<string>(tenants[0]?.id || '');
+
+  const fetchBranchData = async () => {
+    try {
+      const [branchesRes, membersRes, financesRes] = await Promise.all([
+        axios.get(`${baseUrl}/v1/denomination/branches`),
+        axios.get(`${baseUrl}/v1/denomination/members`),
+        axios.get(`${baseUrl}/v1/denomination/finances`),
+      ]);
+      if (branchesRes.data?.data) {
+        dispatch(setTenants(branchesRes.data.data));
+        if (!selectedTenantId && branchesRes.data.data.length > 0) {
+          setSelectedTenantId(branchesRes.data.data[0].id);
+        }
+      }
+      if (membersRes.data?.data) dispatch(setMembers(membersRes.data.data));
+      if (financesRes.data?.data) dispatch(setFinances(financesRes.data.data));
+    } catch (err) {
+      console.error('Failed to fetch denomination branches data:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchBranchData();
+  }, []);
 
   // Pagination for organizations
   const [currentPage, setCurrentPage] = useState(1);
@@ -83,57 +110,50 @@ export default function BranchesView({ session }: BranchesViewProps) {
     setShowOrgForm(true);
   };
 
-  const handleSaveOrganization = (e: React.FormEvent) => {
+  const handleSaveOrganization = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName || !formCity || !formStateVal) return;
 
-    if (editingTenantId) {
-      dispatch(editTenant({
-        id: editingTenantId,
-        name: formName,
-        denomination: 'Christ Apostolic Church',
-        city: formCity,
-        state: formStateVal,
-        logoUrl: formLogoUrl || undefined,
-        primaryColor: formColor,
-        memberCount: tenants.find(t => t.id === editingTenantId)?.memberCount || 0,
-        establishedYear: parseInt(formYear) || 2026,
-        code: formCode || undefined,
-        address: formAddress || undefined,
-        country: formCountry || undefined,
-        email: formEmail || undefined,
-        phone: formPhone || undefined,
-        website: formWebsite || undefined,
-        pastorInCharge: formPastor || undefined,
-        status: formStatus
-      }));
-    } else {
-      dispatch(addTenant({
-        id: formName.toLowerCase().replace(/\s+/g, '-'),
-        name: formName,
-        denomination: 'Christ Apostolic Church',
-        city: formCity,
-        state: formStateVal,
-        logoUrl: formLogoUrl || undefined,
-        primaryColor: formColor,
-        establishedYear: parseInt(formYear) || 2026,
-        code: formCode || undefined,
-        address: formAddress || undefined,
-        country: formCountry || undefined,
-        email: formEmail || undefined,
-        phone: formPhone || undefined,
-        website: formWebsite || undefined,
-        pastorInCharge: formPastor || undefined,
-        status: formStatus
-      }));
+    const payload = {
+      name: formName,
+      denomination: 'Christ Apostolic Church',
+      city: formCity,
+      state: formStateVal,
+      logoUrl: formLogoUrl || undefined,
+      primaryColor: formColor,
+      establishedYear: parseInt(formYear) || 2026,
+      code: formCode || undefined,
+      address: formAddress || undefined,
+      country: formCountry || undefined,
+      email: formEmail || undefined,
+      phone: formPhone || undefined,
+      website: formWebsite || undefined,
+      pastorInCharge: formPastor || undefined,
+      status: formStatus,
+    };
+
+    try {
+      if (editingTenantId) {
+        await axios.put(`${baseUrl}/v1/denomination/branches/${editingTenantId}`, payload);
+      } else {
+        await axios.post(`${baseUrl}/v1/denomination/branches`, payload);
+      }
+      await fetchBranchData();
+    } catch (err) {
+      console.error('Failed to save branch:', err);
     }
 
     resetForm();
     setShowOrgForm(false);
   };
 
-  const handleToggleStatus = (id: string) => {
-    dispatch(toggleTenantStatus({ id }));
+  const handleToggleStatus = async (id: string) => {
+    try {
+      await axios.patch(`${baseUrl}/v1/denomination/branches/${id}/status`, {});
+      await fetchBranchData();
+    } catch (err) {
+      console.error('Failed to toggle branch status:', err);
+    }
   };
 
   const filteredTenants = tenants.filter(t => 
@@ -164,22 +184,26 @@ export default function BranchesView({ session }: BranchesViewProps) {
         <button
           onClick={() => {
             resetForm();
-            setShowOrgForm(!showOrgForm);
+            setShowOrgForm(true);
           }}
           className="flex items-center space-x-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all"
         >
           <Plus className="w-4 h-4" />
-          <span>{showOrgForm ? 'Hide Form' : 'Create Organization'}</span>
+          <span>Create Organization</span>
         </button>
       </div>
 
-      {/* CREATE/EDIT BRANCH FORM */}
-      {showOrgForm && (
-        <div className="glass-panel p-6 rounded-2xl border border-indigo-500/30 bg-neutral-950/20">
-          <h4 className="text-xs font-bold text-white mb-4 uppercase tracking-wider flex items-center">
-            <Building2 className="w-4.5 h-4.5 mr-1.5 text-indigo-400" />
-            {editingTenantId ? `Edit Organization: ${formName}` : 'Create New Organization'}
-          </h4>
+      {/* CREATE/EDIT BRANCH MODAL */}
+      <Modal
+        open={showOrgForm}
+        onClose={() => {
+          resetForm();
+          setShowOrgForm(false);
+        }}
+        maxWidth="max-w-3xl"
+        title={editingTenantId ? `Edit Organization: ${formName}` : 'Create New Organization'}
+        description="Configure branch details, pastor in charge, and theme accent."
+      >
           <form onSubmit={handleSaveOrganization} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             
             <div className="space-y-1.5">
@@ -360,8 +384,7 @@ export default function BranchesView({ session }: BranchesViewProps) {
             </div>
 
           </form>
-        </div>
-      )}
+      </Modal>
 
       {/* TWO COLUMN GRID: DIRECTORY & SELECTED STATS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
